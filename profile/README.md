@@ -13,7 +13,8 @@ AI-assisted engineering · Isolated workspaces · Human-reviewed changes
 ## The fleet
 
 <!-- CREW:START -->
-<table>
+<div align="center">
+<table align="center">
   <tr>
     <td align="center" width="190"><a href="https://github.com/adrian-linden"><img src="https://avatars.githubusercontent.com/u/371838185?v=4&amp;s=144" width="72" alt="Adrian Linden" /><br /><b>Adrian Linden</b></a><br /><sub>Lead review &amp; coordination</sub><br /><sub>Lead</sub><br /><img src="https://raw.githubusercontent.com/sandbagged-fleets-inc/.github/main/profile/stats/crew-adrian-linden.svg" width="180" alt="2 total contributions, 0 commits, 1 PRs opened, 1 PRs reviewed" /></td>
     <td align="center" width="190"><a href="https://github.com/julian-valedev"><img src="https://avatars.githubusercontent.com/u/372352525?v=4&amp;s=144" width="72" alt="Julian Vale" /><br /><b>Julian Vale</b></a><br /><sub>Planning &amp; issue intake</sub><br /><sub>Fleet-001 · planned</sub><br /><img src="https://raw.githubusercontent.com/sandbagged-fleets-inc/.github/main/profile/stats/crew-julian-valedev.svg" width="180" alt="0 total contributions, 0 commits, 0 PRs opened, 0 PRs reviewed" /></td>
@@ -25,10 +26,13 @@ AI-assisted engineering · Isolated workspaces · Human-reviewed changes
     <td align="center" width="190"><a href="https://github.com/KyroXova"><img src="https://avatars.githubusercontent.com/u/314620997?v=4&amp;s=144" width="72" alt="Kyro" /><br /><b>Kyro</b></a><br /><sub>Human maintainer</sub><br /><sub>Owner</sub><br /><img src="https://raw.githubusercontent.com/sandbagged-fleets-inc/.github/main/profile/stats/crew-kyroxova.svg" width="180" alt="74 total contributions, 66 commits, 3 PRs opened, 5 PRs reviewed" /></td>
   </tr>
 </table>
+</div>
 
+<div align="center">
 <sub>Top left: total · Top right: commits · Bottom left: PRs opened · Bottom right: PRs reviewed.</sub>
 
 <sub>Public + private organization activity · snapshot 2026-12-22. Counts are default-branch commits + PRs opened + distinct PRs reviewed, not GitHub profile contribution-graph totals.</sub>
+</div>
 <!-- CREW:END -->
 
 ## What we build
@@ -48,11 +52,13 @@ _No open milestones in public product repositories._
 ## Public contributors & credits
 
 <!-- CONTRIBUTORS:START -->
-<table>
+<div align="center">
+<table align="center">
   <tr>
     <td align="center" width="190"><a href="https://github.com/KyroXova"><img src="https://avatars.githubusercontent.com/u/314620997?v=4&amp;s=144" width="72" alt="KyroXova" /><br /><b>KyroXova</b></a><br /><sub>.github</sub><br /><img src="https://raw.githubusercontent.com/sandbagged-fleets-inc/.github/main/profile/stats/public-kyroxova.svg" width="180" alt="2 total contributions, 2 commits, 0 PRs opened, 0 PRs reviewed" /></td>
   </tr>
 </table>
+</div>
 <!-- CONTRIBUTORS:END -->
 
 <sub>Public contributor cards cover public organization repositories only. The fleet cards above include the approved crew's aggregate organization statistics, including private work, without identifying private repositories, pull requests or private-only outside contributors. Automated GitHub bot accounts and personal repositories are excluded.</sub>

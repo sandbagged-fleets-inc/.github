@@ -243,7 +243,7 @@ def card(login, name, subtitles, uid, stats, scope):
     return f'<td align="center" width="190"><a href="{profile}"><img src="{avatar}" width="72" alt="{esc(name)}" /><br /><b>{esc(name)}</b></a><br />{lines}<br />{badge}</td>'
 
 def table(cells, width=3):
-    return "<table>\n" + "\n".join("  <tr>\n    " + "\n    ".join(cells[i:i+width]) + "\n  </tr>" for i in range(0, len(cells), width)) + "\n</table>"
+    return '<div align="center">\n<table align="center">\n' + "\n".join("  <tr>\n    " + "\n    ".join(cells[i:i+width]) + "\n  </tr>" for i in range(0, len(cells), width)) + "\n</table>\n</div>"
 
 def render_crew(roster, public_stats, snapshot):
     seen = set()
@@ -256,7 +256,7 @@ def render_crew(roster, public_stats, snapshot):
         s = count_stats(snapshot["crew"].get(login.lower(),{}))
         cells.append(card(login, member["name"], [member["role"], member["unit"]], avatar_id(login, public_stats), s, "crew"))
     scope = "Public + private organization activity" if snapshot["scope"] == "public_and_private_organization_repositories" else "Public organization activity only"
-    return table(cells) + f"\n\n<sub>Top left: total · Top right: commits · Bottom left: PRs opened · Bottom right: PRs reviewed.</sub>\n\n<sub>{scope} · snapshot {esc(snapshot['as_of'])}. Counts are default-branch commits + PRs opened + distinct PRs reviewed, not GitHub profile contribution-graph totals.</sub>"
+    return table(cells) + f'\n\n<div align="center">\n<sub>Top left: total · Top right: commits · Bottom left: PRs opened · Bottom right: PRs reviewed.</sub>\n\n<sub>{scope} · snapshot {esc(snapshot['as_of'])}. Counts are default-branch commits + PRs opened + distinct PRs reviewed, not GitHub profile contribution-graph totals.</sub>\n</div>'
 
 def render_contributors(stats):
     ordered = sorted(stats.values(), key=lambda c: (-sum(count_stats(c).values()), c["login"].lower()))
