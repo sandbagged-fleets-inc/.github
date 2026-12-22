@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parent.parent
 README = ROOT / "profile/README.md"
 CREW = ROOT / "profile/crew.json"
 AGGREGATE = ROOT / "profile/crew-stats.json"
+BADGES = ROOT / "profile/stats"
+BADGE_BASE = "https://raw.githubusercontent.com/sandbagged-fleets-inc/.github/main/profile/stats"
 API = "https://api.github.com"
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 PRIVATE_TOKEN = os.environ.get("ORG_STATS_TOKEN", "")
@@ -192,14 +194,53 @@ def avatar_id(login, stats):
         uid = profile["id"]
     return int(uid)
 
-def card(login, name, subtitles, uid):
+# Self-contained SVG glyphs: no external badges or third-party tracking.
+ICONS = {
+    "total": '<path d="M2 7h2v5H2zM6 4h2v8H6zM10 1h2v11h-2z" fill="currentColor" stroke="none"/>',
+    "commits": '<path d="M0 7h4m6 0h4"/><circle cx="7" cy="7" r="3"/>',
+    "opened": '<circle cx="3" cy="3" r="2"/><circle cx="3" cy="11" r="2"/><circle cx="11" cy="11" r="2"/><path d="M3 5v4m8 0V5Q11 3 9 3H7m2-2-2 2 2 2"/>',
+    "reviewed": '<rect x="1.5" y="1.5" width="11" height="11" rx="3"/><path d="m4 7 2 2 4-4"/>',
+}
+
+def badge_svg(s):
+    s = count_stats(s)
+    values = [("total", sum(s.values()), "#d7e3ee", 9, 7),
+              ("commits", s["commits"], "#58a6ff", 96, 7),
+              ("opened", s["opened"], "#bc8cff", 9, 32),
+              ("reviewed", s["reviewed"], "#56d364", 96, 32)]
+    parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="180" height="53" viewBox="0 0 180 53" role="img">', f'<title>{sum(s.values())} total contributions; {s["commits"]} commits; {s["opened"]} pull requests opened; {s["reviewed"]} pull requests reviewed</title>', '<rect x=".5" y=".5" width="179" height="52" rx="8" fill="#161b22" stroke="#30363d"/>', '<path d="M90 7v39M8 26.5h164" stroke="#30363d"/>']
+    for key, value, color, x, y in values:
+        parts.append(f'<g transform="translate({x},{y})" color="{color}" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">{ICONS[key]}</g>')
+        parts.append(f'<text x="{x+21}" y="{y+12}" fill="#f0f6fc" font-family="system-ui,Arial,sans-serif" font-size="13" font-weight="600">{value}</text>')
+    return "".join(parts) + "</svg>\n"
+
+def badge_name(login, scope):
+    if not LOGIN.fullmatch(login) or scope not in {"crew","public"}:
+        raise ValueError("Invalid badge identity")
+    return f"{scope}-{login.lower()}.svg"
+
+def write_badges(roster, public_stats, snapshot):
+    BADGES.mkdir(exist_ok=True)
+    desired = {badge_name(m["login"],"crew"):badge_svg(snapshot["crew"].get(m["login"].lower(), {})) for m in roster}
+    desired.update({badge_name(c["login"],"public"):badge_svg(c) for c in public_stats.values()})
+    for filename, content in desired.items():
+        path = BADGES / filename
+        if not path.exists() or path.read_text(encoding="utf-8") != content:
+            path.write_text(content,encoding="utf-8")
+    for path in BADGES.glob("*.svg"):
+        if re.fullmatch(r"(crew|public)-[a-z0-9-]+\.svg",path.name) and path.name not in desired:
+            path.unlink()
+
+def card(login, name, subtitles, uid, stats, scope):
     if not LOGIN.fullmatch(login):
         raise ValueError("Invalid GitHub login")
     profile = f"https://github.com/{url_path(login)}"
-    # Direct GitHub CDN link, consistent with Frosty Studios.
     avatar = f"https://avatars.githubusercontent.com/u/{int(uid)}?v=4&amp;s=144"
     lines = "<br />".join(f"<sub>{esc(s)}</sub>" for s in subtitles)
-    return f'<td align="center" width="180"><a href="{profile}"><img src="{avatar}" width="72" alt="{esc(name)}" /><br /><b>{esc(name)}</b></a><br />{lines}</td>'
+    s = count_stats(stats)
+    alt = f'{sum(s.values())} total contributions, {s["commits"]} commits, {s["opened"]} PRs opened, {s["reviewed"]} PRs reviewed'
+    badge = f'<img src="{BADGE_BASE}/{badge_name(login,scope)}" width="180" alt="{esc(alt)}" />'
+    return f'<td align="center" width="190"><a href="{profile}"><img src="{avatar}" width="72" alt="{esc(name)}" /><br /><b>{esc(name)}</b></a><br />{lines}<br />{badge}</td>'
 
 def table(cells, width=3):
     return "<table>\n" + "\n".join("  <tr>\n    " + "\n    ".join(cells[i:i+width]) + "\n  </tr>" for i in range(0, len(cells), width)) + "\n</table>"
@@ -213,10 +254,9 @@ def render_crew(roster, public_stats, snapshot):
             raise ValueError("Duplicate crew identity")
         seen.add(login.lower())
         s = count_stats(snapshot["crew"].get(login.lower(),{}))
-        total = sum(s.values())
-        cells.append(card(login, member["name"], [member["role"], member["unit"], f"{total} contributions", f"{s['commits']} commits · {s['opened']} PRs opened", f"{s['reviewed']} PRs reviewed"], avatar_id(login, public_stats)))
+        cells.append(card(login, member["name"], [member["role"], member["unit"]], avatar_id(login, public_stats), s, "crew"))
     scope = "Public + private organization activity" if snapshot["scope"] == "public_and_private_organization_repositories" else "Public organization activity only"
-    return table(cells) + f"\n\n<sub>{scope} · snapshot {esc(snapshot['as_of'])}. Counts are default-branch commits + PRs opened + distinct PRs reviewed, not GitHub profile contribution-graph totals.</sub>"
+    return table(cells) + f"\n\n<sub>Top left: total · Top right: commits · Bottom left: PRs opened · Bottom right: PRs reviewed.</sub>\n\n<sub>{scope} · snapshot {esc(snapshot['as_of'])}. Counts are default-branch commits + PRs opened + distinct PRs reviewed, not GitHub profile contribution-graph totals.</sub>"
 
 def render_contributors(stats):
     ordered = sorted(stats.values(), key=lambda c: (-sum(count_stats(c).values()), c["login"].lower()))
@@ -225,7 +265,7 @@ def render_contributors(stats):
     cells = []
     for c in ordered:
         s = count_stats(c)
-        cells.append(card(c["login"], c["login"], [f"{sum(s.values())} public contributions",f"{s['commits']} commits · {s['opened']} PRs opened",f"{s['reviewed']} PRs reviewed", ", ".join(sorted(c["repos"]))], avatar_id(c["login"],stats)))
+        cells.append(card(c["login"], c["login"], [", ".join(sorted(c["repos"]))], avatar_id(c["login"],stats), s, "public"))
     return table(cells, width=4)
 
 def replace_block(text, name, replacement):
@@ -241,7 +281,7 @@ def render(original, repos, roster):
     text = original
     for name, value in (("CREW", render_crew(roster, stats, snapshot)), ("PROJECTS", projects), ("MILESTONES", milestones), ("CONTRIBUTORS", render_contributors(stats))):
         text = replace_block(text, name, value)
-    return text, snapshot
+    return text, snapshot, stats
 
 def main():
     global USE_GH_CLI
@@ -250,7 +290,8 @@ def main():
     USE_GH_CLI = parser.parse_args().owner_cli
     original = README.read_text(encoding="utf-8")
     roster = json.loads(CREW.read_text(encoding="utf-8"))
-    updated, snapshot = render(original, public_repos(), roster)
+    updated, snapshot, public_stats = render(original, public_repos(), roster)
+    write_badges(roster, public_stats, snapshot)
     if snapshot["scope"] == "public_and_private_organization_repositories":
         AGGREGATE.write_text(json.dumps(snapshot, indent=2, sort_keys=True)+"\n", encoding="utf-8")
     if updated != original:

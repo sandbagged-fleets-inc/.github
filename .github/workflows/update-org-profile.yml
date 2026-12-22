@@ -33,13 +33,13 @@ jobs:
         run: python3 scripts/update_org_profile.py
       - name: Commit changed profile only
         run: |
-          if git diff --quiet -- profile/README.md profile/crew-stats.json && [ -z "$(git status --porcelain -- profile/crew-stats.json)" ]; then
+          if git diff --quiet -- profile/README.md profile/crew-stats.json profile/stats && [ -z "$(git status --porcelain -- profile/crew-stats.json profile/stats)" ]; then
             echo "Already up to date"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- profile/README.md
+          git add -- profile/README.md profile/stats
           if [ -f profile/crew-stats.json ]; then git add -- profile/crew-stats.json; fi
           git commit -m "Refresh public organization profile"
           git push

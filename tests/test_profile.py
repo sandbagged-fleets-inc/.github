@@ -23,8 +23,10 @@ class ProfileTests(unittest.TestCase):
         self.assertNotIn("github-actions[bot]",stats)
         snap={"scope":"public_and_private_organization_repositories","as_of":"2026-01-01","crew":{"julian-valedev":u.count_stats(stats["julian-valedev"])}}
         cards=u.render_crew([{"login":"julian-valedev","name":"Julian Vale","role":"Planning","unit":"Fleet-001"}],stats,snap)
-        self.assertIn("6 contributions",cards)
+        self.assertIn("6 total contributions",cards)
         self.assertIn("avatars.githubusercontent.com/u/123",cards)
+        self.assertIn("profile/stats/crew-julian-valedev.svg",cards)
+        self.assertIn("6 total contributions",u.badge_svg(stats["julian-valedev"]))
         self.assertNotIn("project</sub>",cards)
 
     def test_marker_replacement_is_idempotent_and_preserves_unmanaged(self):
