@@ -15,16 +15,18 @@ AI-assisted engineering · Isolated workspaces · Human-reviewed changes
 <!-- CREW:START -->
 <table>
   <tr>
-    <td align="center" width="180"><a href="https://github.com/adrian-linden"><img src="https://github.com/adrian-linden.png?size=128" width="72" alt="Adrian Linden" /><br /><b>Adrian Linden</b></a><br /><sub>Lead review &amp; coordination</sub><br /><sub>Lead</sub><br /><sub>0 public org commits</sub></td>
-    <td align="center" width="180"><a href="https://github.com/julian-valedev"><img src="https://github.com/julian-valedev.png?size=128" width="72" alt="Julian Vale" /><br /><b>Julian Vale</b></a><br /><sub>Planning &amp; issue intake</sub><br /><sub>Fleet-001 · planned</sub><br /><sub>0 public org commits</sub></td>
-    <td align="center" width="180"><a href="https://github.com/ellis-briar"><img src="https://github.com/ellis-briar.png?size=128" width="72" alt="Ellis Briar" /><br /><b>Ellis Briar</b></a><br /><sub>Quality &amp; release checks</sub><br /><sub>Fleet-002</sub><br /><sub>0 public org commits</sub></td>
+    <td align="center" width="180"><a href="https://github.com/adrian-linden"><img src="https://avatars.githubusercontent.com/u/371838185?v=4&amp;s=144" width="72" alt="Adrian Linden" /><br /><b>Adrian Linden</b></a><br /><sub>Lead review &amp; coordination</sub><br /><sub>Lead</sub><br /><sub>2 contributions</sub><br /><sub>0 commits · 1 PRs opened</sub><br /><sub>1 PRs reviewed</sub></td>
+    <td align="center" width="180"><a href="https://github.com/julian-valedev"><img src="https://avatars.githubusercontent.com/u/372352525?v=4&amp;s=144" width="72" alt="Julian Vale" /><br /><b>Julian Vale</b></a><br /><sub>Planning &amp; issue intake</sub><br /><sub>Fleet-001 · planned</sub><br /><sub>0 contributions</sub><br /><sub>0 commits · 0 PRs opened</sub><br /><sub>0 PRs reviewed</sub></td>
+    <td align="center" width="180"><a href="https://github.com/ellis-briar"><img src="https://avatars.githubusercontent.com/u/371826283?v=4&amp;s=144" width="72" alt="Ellis Briar" /><br /><b>Ellis Briar</b></a><br /><sub>Quality &amp; release checks</sub><br /><sub>Fleet-002</sub><br /><sub>0 contributions</sub><br /><sub>0 commits · 0 PRs opened</sub><br /><sub>0 PRs reviewed</sub></td>
   </tr>
   <tr>
-    <td align="center" width="180"><a href="https://github.com/mira-wren"><img src="https://github.com/mira-wren.png?size=128" width="72" alt="Mira Wren" /><br /><b>Mira Wren</b></a><br /><sub>Product &amp; documentation</sub><br /><sub>Fleet-003</sub><br /><sub>0 public org commits</sub></td>
-    <td align="center" width="180"><a href="https://github.com/theo-marlowe"><img src="https://github.com/theo-marlowe.png?size=128" width="72" alt="Theo Marlowe" /><br /><b>Theo Marlowe</b></a><br /><sub>Systems implementation</sub><br /><sub>Fleet-004</sub><br /><sub>0 public org commits</sub></td>
-    <td align="center" width="180"><a href="https://github.com/KyroXova"><img src="https://github.com/KyroXova.png?size=128" width="72" alt="Kyro" /><br /><b>Kyro</b></a><br /><sub>Human maintainer</sub><br /><sub>Owner</sub><br /><sub>2 public org commits</sub></td>
+    <td align="center" width="180"><a href="https://github.com/mira-wren"><img src="https://avatars.githubusercontent.com/u/372152795?v=4&amp;s=144" width="72" alt="Mira Wren" /><br /><b>Mira Wren</b></a><br /><sub>Product &amp; documentation</sub><br /><sub>Fleet-003</sub><br /><sub>2 contributions</sub><br /><sub>0 commits · 2 PRs opened</sub><br /><sub>0 PRs reviewed</sub></td>
+    <td align="center" width="180"><a href="https://github.com/theo-marlowe"><img src="https://avatars.githubusercontent.com/u/372153733?v=4&amp;s=144" width="72" alt="Theo Marlowe" /><br /><b>Theo Marlowe</b></a><br /><sub>Systems implementation</sub><br /><sub>Fleet-004</sub><br /><sub>46 contributions</sub><br /><sub>41 commits · 5 PRs opened</sub><br /><sub>0 PRs reviewed</sub></td>
+    <td align="center" width="180"><a href="https://github.com/KyroXova"><img src="https://avatars.githubusercontent.com/u/314620997?v=4&amp;s=144" width="72" alt="Kyro" /><br /><b>Kyro</b></a><br /><sub>Human maintainer</sub><br /><sub>Owner</sub><br /><sub>74 contributions</sub><br /><sub>66 commits · 3 PRs opened</sub><br /><sub>5 PRs reviewed</sub></td>
   </tr>
 </table>
+
+<sub>Public + private organization activity · snapshot 2026-12-22. Counts are default-branch commits + PRs opened + distinct PRs reviewed, not GitHub profile contribution-graph totals.</sub>
 <!-- CREW:END -->
 
 ## What we build
@@ -41,17 +43,17 @@ _No public product repositories yet. New public projects appear here automatical
 _No open milestones in public product repositories._
 <!-- MILESTONES:END -->
 
-## Contributors & credits
+## Public contributors & credits
 
 <!-- CONTRIBUTORS:START -->
 <table>
   <tr>
-    <td align="center" width="180"><a href="https://github.com/KyroXova"><img src="https://github.com/KyroXova.png?size=128" width="72" alt="KyroXova" /><br /><b>KyroXova</b></a><br /><sub>2 commits</sub><br /><sub>.github</sub></td>
+    <td align="center" width="180"><a href="https://github.com/KyroXova"><img src="https://avatars.githubusercontent.com/u/314620997?v=4&amp;s=144" width="72" alt="KyroXova" /><br /><b>KyroXova</b></a><br /><sub>2 public contributions</sub><br /><sub>2 commits · 0 PRs opened</sub><br /><sub>0 PRs reviewed</sub><br /><sub>.github</sub></td>
   </tr>
 </table>
 <!-- CONTRIBUTORS:END -->
 
-<sub>Commit counts are from GitHub's public organization repository contributor API. They exclude GitHub Actions and other GitHub bot accounts; private project activity and personal repositories are not included. Data refreshes daily.</sub>
+<sub>Public contributor cards cover public organization repositories only. The fleet cards above include the approved crew's aggregate organization statistics, including private work, without identifying private repositories, pull requests or private-only outside contributors. Automated GitHub bot accounts and personal repositories are excluded.</sub>
 
 ## Engineering workflow
 

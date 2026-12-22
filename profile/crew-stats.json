@@ -1,0 +1,36 @@
+{
+  "as_of": "2026-12-22",
+  "crew": {
+    "adrian-linden": {
+      "commits": 0,
+      "opened": 1,
+      "reviewed": 1
+    },
+    "ellis-briar": {
+      "commits": 0,
+      "opened": 0,
+      "reviewed": 0
+    },
+    "julian-valedev": {
+      "commits": 0,
+      "opened": 0,
+      "reviewed": 0
+    },
+    "kyroxova": {
+      "commits": 66,
+      "opened": 3,
+      "reviewed": 5
+    },
+    "mira-wren": {
+      "commits": 0,
+      "opened": 2,
+      "reviewed": 0
+    },
+    "theo-marlowe": {
+      "commits": 41,
+      "opened": 5,
+      "reviewed": 0
+    }
+  },
+  "scope": "public_and_private_organization_repositories"
+}

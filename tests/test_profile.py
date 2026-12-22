@@ -9,13 +9,23 @@ class ProfileTests(unittest.TestCase):
         with patch.object(u,"pages",return_value=iter(fixtures)):
             self.assertEqual([r["name"] for r in u.public_repos()],["public"])
 
-    def test_aggregate_real_users_and_ignore_bots(self):
-        responses = [{"login":"julian-valedev","type":"User","contributions":4},{"login":"github-actions[bot]","type":"Bot","contributions":9}]
-        with patch.object(u,"pages",side_effect=[iter(responses),iter([{"login":"julian-valedev","type":"User","contributions":2}])]):
-            stats = u.contributions([{"name":".github"},{"name":"app"}])
-        self.assertEqual(stats["julian-valedev"]["count"],6)
+    def test_aggregate_real_users_ignore_bots_and_repeat_reviews(self):
+        repo = [{"name":"project"}]
+        user = {"login":"julian-valedev","id":123,"type":"User"}
+        bot = {"login":"github-actions[bot]","type":"Bot"}
+        commits = [dict(user,contributions=4),dict(bot,contributions=9)]
+        pr = [{"number":1,"user":user}]
+        review = [dict(user=user,state="APPROVED",submitted_at="now"),dict(user=user,state="COMMENTED",submitted_at="now"),dict(user=bot,state="APPROVED",submitted_at="now")]
+        with patch.object(u,"pages",side_effect=[iter(commits),iter(pr),iter(review)]):
+            stats=u.contributions(repo,private=True,allowed={"julian-valedev"})
+        self.assertEqual(u.count_stats(stats["julian-valedev"]),{"commits":4,"opened":1,"reviewed":1})
+        self.assertEqual(stats["julian-valedev"]["repos"],set())
         self.assertNotIn("github-actions[bot]",stats)
-        self.assertIn("6 public org commits",u.render_crew([{"login":"julian-valedev","name":"Julian Vale","role":"Planning","unit":"Fleet-001"}],stats))
+        snap={"scope":"public_and_private_organization_repositories","as_of":"2026-01-01","crew":{"julian-valedev":u.count_stats(stats["julian-valedev"])}}
+        cards=u.render_crew([{"login":"julian-valedev","name":"Julian Vale","role":"Planning","unit":"Fleet-001"}],stats,snap)
+        self.assertIn("6 contributions",cards)
+        self.assertIn("avatars.githubusercontent.com/u/123",cards)
+        self.assertNotIn("project</sub>",cards)
 
     def test_marker_replacement_is_idempotent_and_preserves_unmanaged(self):
         s="Manual\n<!-- X:START -->old<!-- X:END -->\nTail"

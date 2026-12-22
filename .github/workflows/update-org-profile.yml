@@ -29,15 +29,17 @@ jobs:
       - name: Refresh public activity
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ORG_STATS_TOKEN: ${{ secrets.ORG_STATS_TOKEN }}
         run: python3 scripts/update_org_profile.py
       - name: Commit changed profile only
         run: |
-          if git diff --quiet -- profile/README.md; then
+          if git diff --quiet -- profile/README.md profile/crew-stats.json && [ -z "$(git status --porcelain -- profile/crew-stats.json)" ]; then
             echo "Already up to date"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- profile/README.md
+          if [ -f profile/crew-stats.json ]; then git add -- profile/crew-stats.json; fi
           git commit -m "Refresh public organization profile"
           git push
