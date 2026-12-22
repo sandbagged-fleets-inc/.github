@@ -1,0 +1,8 @@
+[
+  {"login":"adrian-linden","name":"Adrian Linden","role":"Lead review & coordination","unit":"Lead"},
+  {"login":"julian-valedev","name":"Julian Vale","role":"Planning & issue intake","unit":"Fleet-001 · planned"},
+  {"login":"ellis-briar","name":"Ellis Briar","role":"Quality & release checks","unit":"Fleet-002"},
+  {"login":"mira-wren","name":"Mira Wren","role":"Product & documentation","unit":"Fleet-003"},
+  {"login":"theo-marlowe","name":"Theo Marlowe","role":"Systems implementation","unit":"Fleet-004"},
+  {"login":"KyroXova","name":"Kyro","role":"Human maintainer","unit":"Owner"}
+]

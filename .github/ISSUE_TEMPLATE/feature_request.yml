@@ -1,0 +1,22 @@
+name: Suggestion / feature request
+description: Propose work for maintainer review; this does not dispatch a worker.
+title: "[Suggestion] "
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal and context
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome and acceptance criteria
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Constraints, dependencies and risks
+    validations:
+      required: false

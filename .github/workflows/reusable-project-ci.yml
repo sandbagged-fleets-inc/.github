@@ -1,0 +1,69 @@
+name: Reusable project CI
+
+on:
+  workflow_call:
+    inputs:
+      node_version:
+        description: Node.js version for repositories using npm
+        type: string
+        default: "22"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate tracked JSON
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          from pathlib import Path
+
+          tracked = subprocess.check_output(
+              ["git", "ls-files", "-z", "--", "*.json"]
+          ).split(b"\0")
+          count = 0
+          errors = []
+          for name in filter(None, tracked):
+              path = Path(os.fsdecode(name))
+              # VS Code settings may be JSON with comments.
+              if ".vscode" in path.parts or path.is_symlink():
+                  continue
+              count += 1
+              try:
+                  json.loads(path.read_text(encoding="utf-8"))
+              except (OSError, UnicodeError, ValueError) as error:
+                  errors.append(f"{path}: {error}")
+          print(f"Validated {count} tracked JSON file(s).")
+          if errors:
+              raise SystemExit("\n".join(errors))
+          PY
+
+      - name: Require lockfile for npm projects
+        if: ${{ hashFiles('package.json') != '' && hashFiles('yarn.lock', 'pnpm-lock.yaml', 'bun.lock', 'bun.lockb') == '' }}
+        shell: bash
+        run: test -f package-lock.json || test -f npm-shrinkwrap.json
+
+      - name: Configure Node.js
+        if: ${{ hashFiles('package-lock.json', 'npm-shrinkwrap.json') != '' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node_version }}
+
+      - name: Run npm checks
+        if: ${{ hashFiles('package-lock.json', 'npm-shrinkwrap.json') != '' }}
+        run: |
+          npm ci
+          npm run lint --if-present
+          npm test --if-present
+          npm run build --if-present

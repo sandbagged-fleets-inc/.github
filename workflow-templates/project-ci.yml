@@ -1,0 +1,10 @@
+name: Project CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    uses: sandbagged-fleets-inc/.github/.github/workflows/reusable-project-ci.yml@main

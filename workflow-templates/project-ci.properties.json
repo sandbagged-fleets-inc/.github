@@ -1,0 +1,6 @@
+{
+  "name": "Sandbagged Fleets Project CI",
+  "description": "Validate tracked JSON and run Node.js checks when an npm lockfile is present.",
+  "iconName": "octicon-check-circle",
+  "categories": ["Continuous integration"]
+}
