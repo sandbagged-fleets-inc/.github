@@ -204,14 +204,20 @@ ICONS = {
 
 def badge_svg(s):
     s = count_stats(s)
-    values = [("total", sum(s.values()), "#d7e3ee", 9, 7),
-              ("commits", s["commits"], "#58a6ff", 96, 7),
-              ("opened", s["opened"], "#bc8cff", 9, 32),
-              ("reviewed", s["reviewed"], "#56d364", 96, 32)]
-    parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="180" height="53" viewBox="0 0 180 53" role="img">', f'<title>{sum(s.values())} total contributions; {s["commits"]} commits; {s["opened"]} pull requests opened; {s["reviewed"]} pull requests reviewed</title>', '<rect x=".5" y=".5" width="179" height="52" rx="8" fill="#161b22" stroke="#30363d"/>', '<path d="M90 7v39M8 26.5h164" stroke="#30363d"/>']
-    for key, value, color, x, y in values:
-        parts.append(f'<g transform="translate({x},{y})" color="{color}" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">{ICONS[key]}</g>')
-        parts.append(f'<text x="{x+21}" y="{y+12}" fill="#f0f6fc" font-family="system-ui,Arial,sans-serif" font-size="13" font-weight="600">{value}</text>')
+    # A centered 2x2 grid. All icon + number groups are optically centered
+    # within their cells, and label text uses a centered anchor.
+    values = [("total", sum(s.values()), "#d7e3ee", "Total", 0, 0),
+              ("commits", s["commits"], "#58a6ff", "Commits", 90, 0),
+              ("opened", s["opened"], "#bc8cff", "Opened PRs", 0, 35),
+              ("reviewed", s["reviewed"], "#56d364", "Reviews", 90, 35)]
+    parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="180" height="70" viewBox="0 0 180 70" role="img">', f'<title>{sum(s.values())} total contributions; {s["commits"]} commits; {s["opened"]} pull requests opened; {s["reviewed"]} pull requests reviewed</title>', '<rect x=".5" y=".5" width="179" height="69" rx="9" fill="#161b22" stroke="#30363d"/>', '<path d="M90 7v56M8 35h164" stroke="#30363d"/>']
+    for key, value, color, label, cell_x, cell_y in values:
+        n = str(value)
+        number_width = max(8, 8*len(n))
+        left = cell_x + (90 - (14+5+number_width))/2
+        parts.append(f'<g transform="translate({left},{cell_y+4})" color="{color}" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">{ICONS[key]}</g>')
+        parts.append(f'<text x="{left+19+number_width/2}" y="{cell_y+16}" text-anchor="middle" fill="#f0f6fc" font-family="system-ui,Arial,sans-serif" font-size="13" font-weight="600">{value}</text>')
+        parts.append(f'<text x="{cell_x+45}" y="{cell_y+29}" text-anchor="middle" fill="#a5b4c4" font-family="system-ui,Arial,sans-serif" font-size="9.5">{label}</text>')
     return "".join(parts) + "</svg>\n"
 
 def badge_name(login, scope):
@@ -255,13 +261,13 @@ def render_crew(roster, public_stats, snapshot):
         seen.add(login.lower())
         s = count_stats(snapshot["crew"].get(login.lower(),{}))
         cells.append(card(login, member["name"], [member["role"], member["unit"]], avatar_id(login, public_stats), s, "crew"))
-    scope = "Public + private organization activity" if snapshot["scope"] == "public_and_private_organization_repositories" else "Public organization activity only"
-    return table(cells) + f'\n\n<div align="center">\n<sub>Top left: total · Top right: commits · Bottom left: PRs opened · Bottom right: PRs reviewed.</sub>\n\n<sub>{scope} · snapshot {esc(snapshot['as_of'])}. Counts are default-branch commits + PRs opened + distinct PRs reviewed, not GitHub profile contribution-graph totals.</sub>\n</div>'
+    return table(cells)
+
 
 def render_contributors(stats):
     ordered = sorted(stats.values(), key=lambda c: (-sum(count_stats(c).values()), c["login"].lower()))
     if not ordered:
-        return "_No public organization contributions yet._"
+        return ""
     cells = []
     for c in ordered:
         s = count_stats(c)
@@ -279,7 +285,10 @@ def render(original, repos, roster):
     stats = contributions(repos)
     snapshot = aggregate(roster, stats)
     text = original
-    for name, value in (("CREW", render_crew(roster, stats, snapshot)), ("PROJECTS", projects), ("MILESTONES", milestones), ("CONTRIBUTORS", render_contributors(stats))):
+    crew_logins = {m["login"].lower() for m in roster}
+    other_stats = {k:v for k,v in stats.items() if k not in crew_logins}
+    extra = render_contributors(other_stats)
+    for name, value in (("CREW", render_crew(roster, stats, snapshot)), ("PROJECTS", "## Projects & releases\n\n"+projects if not projects.startswith("_") else ""), ("MILESTONES", "## Roadmap & milestones\n\n"+milestones if not milestones.startswith("_") else ""), ("CONTRIBUTORS","## Contributors & credits\n\n"+extra if extra else "")):
         text = replace_block(text, name, value)
     return text, snapshot, stats
 

@@ -27,41 +27,23 @@ AI-assisted engineering · Isolated workspaces · Human-reviewed changes
   </tr>
 </table>
 </div>
-
-<div align="center">
-<sub>Top left: total · Top right: commits · Bottom left: PRs opened · Bottom right: PRs reviewed.</sub>
-
-<sub>Public + private organization activity · snapshot 2026-12-22. Counts are default-branch commits + PRs opened + distinct PRs reviewed, not GitHub profile contribution-graph totals.</sub>
-</div>
 <!-- CREW:END -->
 
 ## What we build
 
-**AgyFleet** is our orchestration platform for project-scoped AI workers, task routing, isolated environments and reviewable changes. Currently in private development.
+**AgyFleet** is our orchestration platform for project-scoped AI workers, task routing, isolated environments and reviewable changes.
 
 <!-- PROJECTS:START -->
-_No public product repositories yet. New public projects appear here automatically._
+
 <!-- PROJECTS:END -->
 
-## Roadmap & active milestones
-
 <!-- MILESTONES:START -->
-_No open milestones in public product repositories._
+
 <!-- MILESTONES:END -->
 
-## Public contributors & credits
-
 <!-- CONTRIBUTORS:START -->
-<div align="center">
-<table align="center">
-  <tr>
-    <td align="center" width="190"><a href="https://github.com/KyroXova"><img src="https://avatars.githubusercontent.com/u/314620997?v=4&amp;s=144" width="72" alt="KyroXova" /><br /><b>KyroXova</b></a><br /><sub>.github</sub><br /><img src="https://raw.githubusercontent.com/sandbagged-fleets-inc/.github/main/profile/stats/public-kyroxova.svg" width="180" alt="2 total contributions, 2 commits, 0 PRs opened, 0 PRs reviewed" /></td>
-  </tr>
-</table>
-</div>
-<!-- CONTRIBUTORS:END -->
 
-<sub>Public contributor cards cover public organization repositories only. The fleet cards above include the approved crew's aggregate organization statistics, including private work, without identifying private repositories, pull requests or private-only outside contributors. Automated GitHub bot accounts and personal repositories are excluded.</sub>
+<!-- CONTRIBUTORS:END -->
 
 ## Engineering workflow
 
@@ -78,4 +60,4 @@ _No open milestones in public product repositories._
 - [Projects](https://github.com/orgs/sandbagged-fleets-inc/projects)
 - [Contributing](https://github.com/sandbagged-fleets-inc/.github/blob/main/CONTRIBUTING.md) · [Security](https://github.com/sandbagged-fleets-inc/.github/blob/main/SECURITY.md) · [Code of conduct](https://github.com/sandbagged-fleets-inc/.github/blob/main/CODE_OF_CONDUCT.md)
 
-The fleet profiles are AI assistant/worker identities, not a claim of separate human employees. Human maintainers remain responsible for direction, access, releases and deployment.
+<div align="center"><sub>AI-assisted engineering · Human-maintained releases</sub></div>
