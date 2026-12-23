@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import argparse
+import shutil
 import subprocess
 from datetime import date
 import json
@@ -25,9 +26,32 @@ API = "https://api.github.com"
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 PRIVATE_TOKEN = os.environ.get("ORG_STATS_TOKEN", "")
 USE_GH_CLI = False
+GH_EXECUTABLE = None
 DEMO_REPOS = {"demo-repository", "crispy-happiness-demo-repository"}
 INFRA = {".github", "project-template"}
 LOGIN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]{0,38}$")
+
+class RejectRedirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        # Never forward an API request or its Authorization header to a redirect.
+        return None
+
+
+HTTP_OPENER = urllib.request.build_opener(RejectRedirects())
+
+
+def resolve_gh_executable():
+    # Deliberate local owner mode trusts the operator's absolute PATH entries,
+    # not the checkout, current directory, or a relative executable path.
+    candidates = [part for part in os.get_exec_path()
+                  if Path(part).is_absolute() and Path(part).resolve() != Path.cwd().resolve()
+                  and not Path(part).resolve().is_relative_to(ROOT)]
+    found = shutil.which("gh", path=os.pathsep.join(candidates)) if candidates else None
+    resolved = Path(found).resolve() if found else None
+    if not resolved or not resolved.is_file() or resolved.is_relative_to(ROOT) or resolved.is_relative_to(Path.cwd().resolve()):
+        raise RuntimeError("Trusted gh executable not found on the absolute PATH")
+    return str(resolved)
+
 
 def esc(text):
     return html.escape(str(text), quote=True)
@@ -39,10 +63,12 @@ def url_path(value):
     return urllib.parse.quote(str(value), safe="")
 
 def get(path, *, absent=False, private=False):
-    if not path.startswith("/") or path.startswith("//"):
+    if (not isinstance(path, str) or not path.startswith("/") or path.startswith("//")
+            or "\\" in path or "#" in path or any(ord(ch) < 32 or ord(ch) == 127 for ch in path)):
         raise ValueError("Unexpected API path")
     if USE_GH_CLI and private:
-        result = subprocess.run(["gh", "api", "--method", "GET", path], text=True, capture_output=True)
+        result = subprocess.run([GH_EXECUTABLE, "api", "--hostname", "github.com", "--method", "GET", "--", path],
+                                text=True, capture_output=True, timeout=30, check=False)
         if result.returncode:
             if absent and "404" in result.stderr:
                 return None
@@ -55,7 +81,7 @@ def get(path, *, absent=False, private=False):
     if token:
         headers["Authorization"] = "Bearer " + token
     try:
-        with urllib.request.urlopen(urllib.request.Request(API + path, headers=headers), timeout=30) as response:
+        with HTTP_OPENER.open(urllib.request.Request(API + path, headers=headers), timeout=30) as response:
             if response.status == 204:
                 return None
             return json.load(response)
@@ -293,10 +319,11 @@ def render(original, repos, roster):
     return text, snapshot, stats
 
 def main():
-    global USE_GH_CLI
+    global USE_GH_CLI, GH_EXECUTABLE
     parser = argparse.ArgumentParser()
     parser.add_argument("--owner-cli", action="store_true", help="Use current gh CLI login for a locally authorized private aggregate")
     USE_GH_CLI = parser.parse_args().owner_cli
+    GH_EXECUTABLE = resolve_gh_executable() if USE_GH_CLI else None
     original = README.read_text(encoding="utf-8")
     roster = json.loads(CREW.read_text(encoding="utf-8"))
     updated, snapshot, public_stats = render(original, public_repos(), roster)
