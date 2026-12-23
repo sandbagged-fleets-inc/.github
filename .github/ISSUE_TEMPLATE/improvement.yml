@@ -1,0 +1,29 @@
+name: "Improvement proposal"
+description: "Propose refinement or technical debt work; no dispatch"
+title: "[Improvement] "
+labels: ["improvement"]
+body:
+  - type: markdown
+    attributes:
+      value: "Lead triage only. No issue submission, label, or mention by itself authorizes a worker dispatch. Organization profile, shared community files and reusable workflows. Keep public content non-sensitive; validate profile generation and workflow changes without publishing."
+  - type: textarea
+    id: current
+    attributes:
+      label: "Current behavior and reason"
+      description: "Describe existing limitations or debt with evidence."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: "Proposed improvement"
+      description: "Scope, non-goals, and the measurable outcome."
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: "Risks and verification"
+      description: "Regression, compatibility, and validation plan."
+    validations:
+      required: false
