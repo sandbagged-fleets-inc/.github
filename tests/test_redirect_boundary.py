@@ -1,10 +1,11 @@
 import io
-from email.message import Message
-from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
 import urllib.error
 import urllib.request
+from email.message import Message
+from types import SimpleNamespace
+from unittest.mock import patch
+
 from scripts import update_org_profile as profile
 
 
@@ -14,9 +15,11 @@ class RedirectBoundaryTests(unittest.TestCase):
                                      headers={'Authorization':'Bearer synthetic-only'})
         headers = Message()
         headers['Location'] = 'https://redirect.invalid/sink'
-        with patch.object(profile.HTTP_OPENER,'open',side_effect=AssertionError('followed redirect')):
-            with self.assertRaises(urllib.error.HTTPError) as error:
-                profile.HTTP_OPENER.error('http',req,io.BytesIO(),302,'redirect',headers)
+        with (
+            patch.object(profile.HTTP_OPENER, 'open', side_effect=AssertionError('followed redirect')),
+            self.assertRaises(urllib.error.HTTPError) as error,
+        ):
+            profile.HTTP_OPENER.error('http', req, io.BytesIO(), 302, 'redirect', headers)
         self.assertEqual(error.exception.code,302)
         error.exception.close()
 
