@@ -2,33 +2,33 @@
   "as_of": "2026-12-23",
   "crew": {
     "adrian-linden": {
-      "commits": 95,
-      "opened": 29,
-      "reviewed": 14
+      "commits": 102,
+      "opened": 31,
+      "reviewed": 35
     },
     "ellis-briar": {
-      "commits": 30,
-      "opened": 8,
+      "commits": 40,
+      "opened": 13,
       "reviewed": 0
     },
     "julian-valedev": {
-      "commits": 26,
-      "opened": 5,
+      "commits": 33,
+      "opened": 8,
       "reviewed": 0
     },
     "kyroxova": {
-      "commits": 128,
-      "opened": 6,
-      "reviewed": 53
+      "commits": 148,
+      "opened": 8,
+      "reviewed": 70
     },
     "mira-wren": {
-      "commits": 4,
-      "opened": 5,
+      "commits": 31,
+      "opened": 13,
       "reviewed": 0
     },
     "theo-marlowe": {
-      "commits": 41,
-      "opened": 11,
+      "commits": 44,
+      "opened": 14,
       "reviewed": 0
     }
   },
