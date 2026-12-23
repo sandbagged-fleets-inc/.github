@@ -2,7 +2,8 @@ name: Update organization profile
 
 on:
   schedule:
-    - cron: '0 6 * * *'
+    # Refresh hourly, offset from the start-of-hour scheduling rush.
+    - cron: '17 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
