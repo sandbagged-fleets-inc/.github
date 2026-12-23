@@ -21,10 +21,14 @@ concurrency:
 
 jobs:
   update:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Resolve current main once this serialized run starts, not the queued event SHA.
+          ref: main
       - name: Test the renderer
         run: python3 -m unittest discover -s tests -v
       - name: Refresh public activity
@@ -43,4 +47,5 @@ jobs:
           git add -- profile/README.md profile/stats
           if [ -f profile/crew-stats.json ]; then git add -- profile/crew-stats.json; fi
           git commit -m "Refresh public organization profile"
-          git push
+          # Never overwrite a concurrent human push. The next run renders fresh main.
+          git push origin HEAD:refs/heads/main
