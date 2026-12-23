@@ -1,22 +1,29 @@
-name: Suggestion / feature request
-description: Propose work for maintainer review; this does not dispatch a worker.
+name: "Feature proposal"
+description: "Propose new functionality for lead review; no dispatch"
 title: "[Suggestion] "
+labels: ["enhancement"]
 body:
+  - type: markdown
+    attributes:
+      value: "Lead triage only. No issue submission, label, or mention by itself authorizes a worker dispatch. Organization profile, shared community files and reusable workflows. Keep public content non-sensitive; validate profile generation and workflow changes without publishing."
   - type: textarea
     id: goal
     attributes:
-      label: Goal and context
+      label: "Goal and context"
+      description: "What outcome is needed and why?"
     validations:
       required: true
   - type: textarea
-    id: outcome
+    id: acceptance
     attributes:
-      label: Desired outcome and acceptance criteria
+      label: "Acceptance criteria"
+      description: "Concrete observable outcome; include scope and non-goals."
     validations:
       required: true
   - type: textarea
     id: constraints
     attributes:
-      label: Constraints, dependencies and risks
+      label: "Constraints and dependencies"
+      description: "Compatibility, security, related issues or prerequisites."
     validations:
       required: false

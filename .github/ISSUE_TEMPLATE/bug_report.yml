@@ -1,25 +1,29 @@
-name: Bug report
-description: Report a reproducible problem
+name: "Bug report"
+description: "Report incorrect behavior with reproducible evidence"
 title: "[Bug] "
+labels: ["bug"]
 body:
+  - type: markdown
+    attributes:
+      value: "Lead triage only. No issue submission, label, or mention by itself authorizes a worker dispatch. Organization profile, shared community files and reusable workflows. Keep public content non-sensitive; validate profile generation and workflow changes without publishing."
   - type: textarea
     id: problem
     attributes:
-      label: Problem
-      description: Describe the actual result, expected result and impact.
+      label: "Problem and impact"
+      description: "Actual versus expected behavior; who or what is affected."
     validations:
       required: true
   - type: textarea
     id: reproduction
     attributes:
-      label: Reproduction and environment
-      description: Provide steps, version and sanitized supporting evidence.
+      label: "Reproduction and environment"
+      description: "Minimal steps, version or commit, and sanitized evidence."
     validations:
       required: true
   - type: textarea
-    id: criteria
+    id: acceptance
     attributes:
-      label: Acceptance criteria
-      description: What observable result would prove the problem is fixed?
+      label: "Acceptance criteria"
+      description: "Observable fixed behavior and regressions to guard against."
     validations:
-      required: false
+      required: true
