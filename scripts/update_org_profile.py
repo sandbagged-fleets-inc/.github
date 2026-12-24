@@ -242,7 +242,7 @@ def card(login, name, subtitles, uid, stats, scope):
         raise ValueError("Invalid GitHub login")
     profile = f"https://github.com/{url_path(login)}"
     avatar = f"https://avatars.githubusercontent.com/u/{int(uid)}?v=4&amp;s=144"
-    lines = "<br />".join(f"<sub>{esc(s)}</sub>" for s in subtitles)
+    lines = "<br />".join(f"<sub>{esc(s)}</sub>" for s in subtitles if s) or "<sub>&nbsp;</sub>"
     s = count_stats(stats)
     alt = f'{sum(s.values())} total contributions, {s["commits"]} commits, {s["opened"]} PRs opened, {s["reviewed"]} PRs reviewed'
     badge = f'<img src="{BADGE_BASE}/{badge_name(login,scope)}" width="180" alt="{esc(alt)}" />'
