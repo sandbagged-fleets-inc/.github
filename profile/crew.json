@@ -3,42 +3,42 @@
     "login": "KyroXova",
     "name": "Kyro",
     "role": "Maintainer",
-    "unit": "Release ownership & product direction"
+    "unit": ""
   },
   {
     "login": "adrian-linden",
     "name": "Adrian Linden",
     "role": "Lead",
-    "unit": "Technical review & integration"
+    "unit": ""
   },
   {
     "login": "julian-valedev",
     "name": "Julian Vale",
-    "role": "Engineering",
-    "unit": "Planning & loader integration"
+    "role": "",
+    "unit": ""
   },
   {
     "login": "ellis-briar",
     "name": "Ellis Briar",
-    "role": "Engineering",
-    "unit": "Editor features & quality"
+    "role": "",
+    "unit": ""
   },
   {
     "login": "mira-wren",
     "name": "Mira Wren",
-    "role": "Engineering",
-    "unit": "Product & documentation"
+    "role": "",
+    "unit": ""
   },
   {
     "login": "theo-marlowe",
     "name": "Theo Marlowe",
-    "role": "Engineering",
-    "unit": "Systems implementation"
+    "role": "",
+    "unit": ""
   },
   {
     "login": "avery-stone",
     "name": "Avery Stone",
-    "role": "Engineering",
-    "unit": "Minecraft tooling & verification"
+    "role": "",
+    "unit": ""
   }
 ]
