@@ -1,9 +1,44 @@
 [
-  {"login":"adrian-linden","name":"Adrian Linden","role":"Lead review & coordination","unit":"Lead · ChatGPT"},
-  {"login":"julian-valedev","name":"Julian Vale","role":"Planning & issue intake","unit":"Fleet-001"},
-  {"login":"ellis-briar","name":"Ellis Briar","role":"Quality & release checks","unit":"Fleet-002"},
-  {"login":"mira-wren","name":"Mira Wren","role":"Product & documentation","unit":"Fleet-003"},
-  {"login":"theo-marlowe","name":"Theo Marlowe","role":"Systems implementation","unit":"Fleet-004"},
-  {"login":"avery-stone","name":"Avery Stone","role":"Scoped engineering support","unit":"Fleet-005 · onboarding"},
-  {"login":"KyroXova","name":"Kyro","role":"Human maintainer","unit":"Owner"}
+  {
+    "login": "KyroXova",
+    "name": "Kyro",
+    "role": "Maintainer",
+    "unit": "Release ownership & product direction"
+  },
+  {
+    "login": "adrian-linden",
+    "name": "Adrian Linden",
+    "role": "Lead",
+    "unit": "Technical review & integration"
+  },
+  {
+    "login": "julian-valedev",
+    "name": "Julian Vale",
+    "role": "Engineering",
+    "unit": "Planning & loader integration"
+  },
+  {
+    "login": "ellis-briar",
+    "name": "Ellis Briar",
+    "role": "Engineering",
+    "unit": "Editor features & quality"
+  },
+  {
+    "login": "mira-wren",
+    "name": "Mira Wren",
+    "role": "Engineering",
+    "unit": "Product & documentation"
+  },
+  {
+    "login": "theo-marlowe",
+    "name": "Theo Marlowe",
+    "role": "Engineering",
+    "unit": "Systems implementation"
+  },
+  {
+    "login": "avery-stone",
+    "name": "Avery Stone",
+    "role": "Engineering",
+    "unit": "Minecraft tooling & verification"
+  }
 ]
