@@ -53,6 +53,21 @@ class ProfileTests(unittest.TestCase):
         self.assertIn("<sub>&nbsp;</sub>", rendered)
         self.assertNotIn("<sub></sub>", rendered)
 
+    def test_rank_pins_maintainer_then_total_contributions(self):
+        roster = [{"login":login,"name":login,"role":"","unit":""}
+                  for login in ["adrian-linden","ellis-briar","KyroXova","avery-stone","theo-marlowe"]]
+        snapshot = {"crew":{
+            "kyroxova":{"commits":1},
+            "adrian-linden":{"reviewed":3},
+            "ellis-briar":{"commits":7,"opened":1},
+            "avery-stone":{"commits":3,"opened":5},
+            "theo-marlowe":{"commits":4},
+        }}
+        with patch.object(u,"avatar_id",return_value=123):
+            rendered = u.render_crew(roster,{},snapshot)
+        order = ["KyroXova","avery-stone","ellis-briar","theo-marlowe","adrian-linden"]
+        self.assertEqual(sorted(order,key=lambda login:rendered.index(f'href="https://github.com/{login}"')),order)
+
     def test_seven_member_crew_centers_two_rows(self):
         roster=[{"login":f"worker-{i}","name":f"Worker {i}","role":"Engineering","unit":"Crew"} for i in range(7)]
         with patch.object(u,"avatar_id",return_value=123):
