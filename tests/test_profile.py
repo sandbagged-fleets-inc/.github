@@ -46,6 +46,13 @@ class ProfileTests(unittest.TestCase):
         self.assertNotIn("|",u.markdown("a|b<script>"))
         self.assertNotIn("<script>",u.markdown("a|b<script>"))
 
+    def test_unassigned_crew_has_no_role_label(self):
+        roster = [{"login":"worker","name":"Worker","role":"","unit":""}]
+        with patch.object(u,"avatar_id",return_value=123):
+            rendered = u.render_crew(roster, {}, {"crew":{}})
+        self.assertIn("<sub>&nbsp;</sub>", rendered)
+        self.assertNotIn("<sub></sub>", rendered)
+
     def test_seven_member_crew_centers_two_rows(self):
         roster=[{"login":f"worker-{i}","name":f"Worker {i}","role":"Engineering","unit":"Crew"} for i in range(7)]
         with patch.object(u,"avatar_id",return_value=123):
