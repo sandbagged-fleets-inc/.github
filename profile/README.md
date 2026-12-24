@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/sandbagged-fleets-inc/.github/main/profile/gdot-banner.png" width="840" alt="Sandbagged Fleets — Small crews. Clear handoffs." />
+<img src="https://raw.githubusercontent.com/sandbagged-fleets-inc/.github/d7696a9e7a1ccb203ec02dc3581054951bb9b7e3/profile/gdot-banner.png" width="840" alt="Sandbagged Fleets — Small crews. Clear handoffs." />
 
 # Sandbagged Fleets, Inc.
 
