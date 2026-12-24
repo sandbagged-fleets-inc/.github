@@ -45,3 +45,10 @@ class ProfileTests(unittest.TestCase):
     def test_escaped_markdown(self):
         self.assertNotIn("|",u.markdown("a|b<script>"))
         self.assertNotIn("<script>",u.markdown("a|b<script>"))
+
+    def test_seven_member_crew_centers_two_rows(self):
+        roster=[{"login":f"worker-{i}","name":f"Worker {i}","role":"Engineering","unit":"Crew"} for i in range(7)]
+        with patch.object(u,"avatar_id",return_value=123):
+            rendered=u.render_crew(roster,{}, {"crew":{}})
+        self.assertEqual(rendered.count('<table align="center">'),2)
+        self.assertEqual(rendered.count('<td align="center"'),7)

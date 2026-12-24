@@ -261,7 +261,8 @@ def render_crew(roster, public_stats, snapshot):
         seen.add(login.lower())
         s = count_stats(snapshot["crew"].get(login.lower(),{}))
         cells.append(card(login, member["name"], [member["role"], member["unit"]], avatar_id(login, public_stats), s, "crew"))
-    return table(cells)
+    width = 4 if len(cells) > 6 else 3
+    return "\n".join(table(cells[i:i+width], width=width) for i in range(0, len(cells), width))
 
 
 def render_contributors(stats):
