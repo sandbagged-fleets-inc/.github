@@ -254,7 +254,11 @@ def table(cells, width=3):
 def render_crew(roster, public_stats, snapshot):
     seen = set()
     cells = []
-    for member in roster:
+    def rank(member):
+        login = member["login"].lower()
+        total = sum(count_stats(snapshot["crew"].get(login, {})).values())
+        return (login != "kyroxova", -total, login)
+    for member in sorted(roster, key=rank):
         login = member["login"]
         if login.lower() in seen:
             raise ValueError("Duplicate crew identity")
