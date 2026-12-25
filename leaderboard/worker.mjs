@@ -1,4 +1,4 @@
-import { avatarData } from './avatars.mjs';
+import { avatarData, orgLogo } from './avatars.mjs';
 import { handleAggregateUpload, UPLOAD_PATH } from './upload.mjs';
 // Public aggregate renderer and narrowly scoped signed publisher.
 // No GitHub credentials or private repository details in this Worker.
@@ -80,10 +80,10 @@ export function render(data) {
     const metrics=[['commits','COMMITS',r.commits],['opened','OPENED',r.opened],['reviewed','REVIEWS',r.reviewed]];
     const cells=metrics.map(([kind,label,count],j)=>{
       const cx=13+j*53;
-      return `<g transform="translate(${cx},111)"><rect width="51" height="40" rx="7" fill="#171e28" stroke="#485567" stroke-opacity=".48"/>${metricIcon(kind,4,3)}<text x="20" y="13" font-size="7" font-weight="650" fill="#b8c7d8" letter-spacing=".2">${label}</text><text x="25.5" y="30" font-size="10.4" font-family="ui-monospace,Consolas,monospace" fill="#eff4fb" font-weight="700" text-anchor="middle">${count}</text></g>`;
+      return `<g transform="translate(${cx},111)"><rect width="51" height="40" rx="7" fill="#171e28" stroke="#485567" stroke-opacity=".48"/><text x="25.5" y="12" font-size="7.2" font-weight="650" fill="#b8c7d8" letter-spacing=".1" text-anchor="middle">${label}</text>${metricIcon(kind,5,20)}<text x="33" y="30" font-size="10.4" font-family="ui-monospace,Consolas,monospace" fill="#eff4fb" font-weight="700" text-anchor="middle">${count}</text></g>`;
     }).join('');
     const avatar=avatarData[r.login];
-    return `<g transform="translate(${x},${y})">
+    return `<g transform="translate(${x},${y})"><g class="entry" style="animation-delay:${i*.08}s">
       <title>${esc(r.name)}, rank ${r.rank}: ${r.total} total, ${r.commits} commits, ${r.opened} pull requests opened, ${r.reviewed} reviewed</title>
       <g clip-path="url(#tile${i})">
         <rect width="184" height="163" fill="url(#tilefill)"/>
@@ -108,7 +108,7 @@ export function render(data) {
       <rect x="13" y="103" width="158" height="2.5" rx="1.25" fill="#384353"/>
       <rect x="13" y="103" width="${bar}" height="2.5" rx="1.25" fill="${r.color}"/>
       ${cells}
-    </g>`;
+    </g></g>`;
   }).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" width="${width}" height="${h}" viewBox="0 0 ${width} ${h}">
     <title id="title">Sandbagged Fleets activity ledger</title>
@@ -121,7 +121,7 @@ export function render(data) {
       <clipPath id="frame"><rect width="800" height="442" rx="20"/></clipPath>
       ${defs}
     </defs>
-    <style>@keyframes glint{0%,100%{opacity:.48}45%{opacity:.83}} @media (prefers-reduced-motion:no-preference){.gleam{animation:glint 3.8s ease-in-out 1 both}} @media (prefers-reduced-motion:reduce){.gleam{animation:none}}</style>
+    <style>@keyframes enter{0%{opacity:0;transform:translateY(7px)}100%{opacity:1;transform:translateY(0)}} @keyframes glint{0%,100%{opacity:.48}45%{opacity:.83}} @media (prefers-reduced-motion:no-preference){.entry{animation:enter .65s cubic-bezier(.2,.8,.2,1) 1 both}.gleam{animation:glint 3.8s ease-in-out 1 both}} @media (prefers-reduced-motion:reduce){.entry,.gleam{animation:none}}</style>
     <g clip-path="url(#frame)">
       <rect width="800" height="442" fill="url(#base)"/>
       <ellipse cx="220" cy="12" rx="350" ry="150" fill="url(#aura)"/>
@@ -130,9 +130,8 @@ export function render(data) {
       <g font-family="system-ui,Segoe UI,sans-serif">
         <g transform="translate(20,13)">
           <rect width="47" height="47" rx="13" fill="#253746" stroke="#80d2e4" stroke-opacity=".45"/>
-          <path d="M23.5 5 39 14v18L23.5 42 8 32V14Z" fill="url(#jewel)" fill-opacity=".22" stroke="url(#jewel)" stroke-width="1.4"/>
-          <path d="M8 14 23.5 23 39 14M23.5 23v19M15 18l8.5-5 8.5 5" fill="none" stroke="url(#jewel)" stroke-width="1.2"/>
-          <circle cx="23.5" cy="13" r="2" fill="#d1f7ea"/>
+          <clipPath id="org-logo-clip"><rect x="3" y="3" width="41" height="41" rx="10"/></clipPath>
+          <image x="3" y="3" width="41" height="41" href="${orgLogo}" clip-path="url(#org-logo-clip)"/>
         </g>
         <text x="80" y="27" font-size="10" letter-spacing="2.1" font-weight="750" fill="#9edce8">SANDBAGGED FLEETS</text>
         <text x="80" y="49" font-size="22" font-weight="750" fill="#f6f7fb">Activity ledger</text>
@@ -141,8 +140,8 @@ export function render(data) {
         <text x="768" y="48" text-anchor="end" font-size="18" font-family="ui-monospace,Consolas,monospace" font-weight="750" fill="#c6f5ec">${sum}</text>
         ${rows}
         <circle cx="24" cy="426" r="3" fill="${data.stale?'#fbbf24':'#8de0c9'}"/>
-        <text x="34" y="429" font-size="9.5" fill="#adc1d5">${esc(scope)}</text>
-        <text x="777" y="429" text-anchor="end" font-size="9.5" fill="${data.stale?'#fbbf24':'#adc1d5'}">${esc(status)} · ${esc(stamp)}</text>
+        <text x="34" y="429" font-size="9.5" fill="#adc1d5">${data.stale?"Update delayed":"Last updated"}</text>
+        <text x="777" y="429" text-anchor="end" font-size="9.5" fill="${data.stale?'#fbbf24':'#adc1d5'}">${esc(stamp)}</text>
       </g>
     </g>
     <rect x=".5" y=".5" width="799" height="441" rx="19.5" stroke="#53616f" stroke-opacity=".70" fill="none"/>

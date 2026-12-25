@@ -13,7 +13,7 @@ test('rank, sum, exact roster and stale indicator',()=>{
   assert.equal(data.rows[1].rank,1);
   assert.equal(data.rows.length,7);
   assert.equal(data.stale,true);
-  assert.match(render(data),/STALE SNAPSHOT/);
+  assert.match(render(data),/Update delayed/);
   assert.match(render(data),/Maintainer/);
 });
 test('invalid dates, negative counts, missing member, extra data and unsupported scope fail closed',()=>{
@@ -63,9 +63,9 @@ test('higher or lower maintainer total never replaces actual global rank',()=>{
 test('grid embeds exactly seven approved avatar data URIs and has reduced-motion/static fallback',()=>{
   const svg=render(validate(make(),Date.parse('2026-01-04')));
   const urls=[...svg.matchAll(/<image[^>]+ href="([^"]+)"/g)].map(m=>m[1]);
-  assert.equal(urls.length,7);
+  assert.equal(urls.length,8);
   assert.ok(urls.every(url=>url.startsWith('data:image/jpeg;base64,')));
-  assert.equal(new Set(urls).size,7);
+  assert.equal(new Set(urls).size,8);
   assert.match(svg,/prefers-reduced-motion:reduce/);
   assert.match(svg,/animation:none/);
   assert.match(svg,/opacity="\.48"/);
