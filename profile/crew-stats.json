@@ -3,36 +3,36 @@
   "crew": {
     "adrian-linden": {
       "commits": 153,
-      "opened": 55,
-      "reviewed": 86
+      "opened": 56,
+      "reviewed": 90
     },
     "avery-stone": {
-      "commits": 129,
-      "opened": 39,
+      "commits": 113,
+      "opened": 44,
       "reviewed": 0
     },
     "ellis-briar": {
-      "commits": 56,
+      "commits": 49,
       "opened": 14,
       "reviewed": 0
     },
     "julian-valedev": {
-      "commits": 40,
+      "commits": 34,
       "opened": 9,
       "reviewed": 0
     },
     "kyroxova": {
-      "commits": 196,
+      "commits": 204,
       "opened": 14,
       "reviewed": 70
     },
     "mira-wren": {
-      "commits": 46,
+      "commits": 42,
       "opened": 17,
       "reviewed": 0
     },
     "theo-marlowe": {
-      "commits": 53,
+      "commits": 50,
       "opened": 15,
       "reviewed": 0
     }
