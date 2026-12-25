@@ -14,8 +14,6 @@ Kyro owns product direction and release decisions. Adrian leads technical review
 
 ## The fleet
 
-Commit totals include distinct GitHub-linked commits on the default branch and current open PRs in non-fork organization repositories; they are not GitHub profile streak counts.
-
 <!-- CREW:START -->
 <div align="center">
 <img src="https://sandbagged-fleets-activity.kyroxova.workers.dev/leaderboard.svg" width="800" alt="Sandbagged Fleets activity leaderboard" />
