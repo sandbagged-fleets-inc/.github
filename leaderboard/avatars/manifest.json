@@ -1,0 +1,44 @@
+{
+  "kyroxova": {
+    "url": "https://avatars.githubusercontent.com/u/314620997?v=4&s=144",
+    "source_sha256": "0626a36672f38c664e136fd0cc1e68f31040c897aeed46705f122c08ac30689f",
+    "embedded_sha256": "80da9a61dc2f595af261b776aab11520dcf7396cbd7f7ff4bd2818e80275683e",
+    "bytes": 3524
+  },
+  "adrian-linden": {
+    "url": "https://avatars.githubusercontent.com/u/371838185?v=4&s=144",
+    "source_sha256": "8e10b484949a83b5d8c2843de6bbf9279a8465bd6198a85276f741aec14cee94",
+    "embedded_sha256": "14350833b9eb4268c62882578e41e30d0453204076e962c0609598370afb44c9",
+    "bytes": 2467
+  },
+  "avery-stone": {
+    "url": "https://avatars.githubusercontent.com/u/373159144?v=4&s=144",
+    "source_sha256": "e9c8e196e7954259c00bb3bc63657632a98809ada55393d4db7cd62917ceda9d",
+    "embedded_sha256": "a05126a5269ce8a8cdfce7345f2ba38d4880d8daa235f3caa775ad34c5ed4bc4",
+    "bytes": 2273
+  },
+  "ellis-briar": {
+    "url": "https://avatars.githubusercontent.com/u/371826283?v=4&s=144",
+    "source_sha256": "1a11da1812c2fbbadb909133446c4cf56929e239bf03f913c225093d4e0dece2",
+    "embedded_sha256": "1ea671834a8d069f4f9f10360131415c4239402bf7b1f318644c50b2e04a17b5",
+    "bytes": 2319
+  },
+  "theo-marlowe": {
+    "url": "https://avatars.githubusercontent.com/u/372153733?v=4&s=144",
+    "source_sha256": "1c6ec05e20b6cf7b699328ee96b7444fe871dd7265e0c3072fee30f1c32784ad",
+    "embedded_sha256": "e570f9e737c2f4e69dd418439ae62f782ae6c2bc13a2ae555f4c1d19a54b720c",
+    "bytes": 2417
+  },
+  "mira-wren": {
+    "url": "https://avatars.githubusercontent.com/u/372152795?v=4&s=144",
+    "source_sha256": "68fae59ccba2924a21f1ba809c7de1a03c39ca757b6496940562ed1282df2a2e",
+    "embedded_sha256": "0bfefe8e987abc7ce483df0464b6456cf7a40ddc9ddef039ee926d2d0bc52cdf",
+    "bytes": 2589
+  },
+  "julian-valedev": {
+    "url": "https://avatars.githubusercontent.com/u/372352525?v=4&s=144",
+    "source_sha256": "e2a7c0eb97abae2fcc3cc41dac16df8bdc3ada3cd93b361a63350fa9dfc669b7",
+    "embedded_sha256": "b1fe86f9e84c115bc84126c6117a835fa018bf3c146047897bb7b4fe28743e6a",
+    "bytes": 2704
+  }
+}
