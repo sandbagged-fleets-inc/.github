@@ -297,6 +297,10 @@ def render_crew(roster, public_stats, snapshot):
     return "\n".join(table(cells[i:i+width], width=width) for i in range(0, len(cells), width))
 
 
+def render_live_crew():
+    return '<div align="center">\n<img src="https://sandbagged-fleets-activity.kyroxova.workers.dev/leaderboard.svg" width="800" alt="Sandbagged Fleets activity leaderboard" />\n</div>'
+
+
 def render_contributors(stats):
     ordered = sorted(stats.values(), key=lambda c: (-sum(count_stats(c).values()), c["login"].lower()))
     if not ordered:
@@ -321,7 +325,7 @@ def render(original, repos, roster):
     crew_logins = {m["login"].lower() for m in roster}
     other_stats = {k:v for k,v in stats.items() if k not in crew_logins}
     extra = render_contributors(other_stats)
-    for name, value in (("CREW", render_crew(roster, stats, snapshot)), ("PROJECTS", "## Projects & releases\n\n"+projects if not projects.startswith("_") else ""), ("MILESTONES", "## Roadmap & milestones\n\n"+milestones if not milestones.startswith("_") else ""), ("CONTRIBUTORS","## Contributors & credits\n\n"+extra if extra else "")):
+    for name, value in (("CREW", render_live_crew()), ("PROJECTS", "## Projects & releases\n\n"+projects if not projects.startswith("_") else ""), ("MILESTONES", "## Roadmap & milestones\n\n"+milestones if not milestones.startswith("_") else ""), ("CONTRIBUTORS","## Contributors & credits\n\n"+extra if extra else "")):
         text = replace_block(text, name, value)
     return text, snapshot, stats
 
