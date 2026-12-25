@@ -1,0 +1,10 @@
+# TEMPLATE ONLY. The owner must replace the placeholder with an approved
+# namespace in their selected Cloudflare account. Do not deploy this file.
+name = "sandbagged-fleets-activity-ledger"
+main = "worker.mjs"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "LEADERBOARD_KV"
+id = "REPLACE_WITH_APPROVED_NAMESPACE_ID"
