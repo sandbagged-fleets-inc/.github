@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import hashlib
 import argparse
 import subprocess
 from datetime import date
@@ -128,13 +129,31 @@ def contributions(repos, *, private=False, allowed=None):
         if repo.get("fork") or repo.get("name") in DEMO_REPOS:
             continue
         endpoint = repo_api(repo)
-        for c in pages(endpoint + "/contributors?anon=false", private=private):
-            if c.get("type") != "User":
-                continue
-            item = entry(c.get("login", ""), c.get("id"))
+        # For the approved private-inclusive crew snapshot, use actual linked
+        # commit identities, not GitHub's cached default-branch contributor totals.
+        # Count each SHA once per repository across default history and open PRs.
+        seen_commits = set()
+        def add_commit(commit):
+            sha = commit.get("sha")
+            author = commit.get("author") or {}
+            if not sha or sha in seen_commits:
+                return
+            seen_commits.add(sha)
+            if author.get("type") != "User":
+                return
+            item = entry(author.get("login", ""), author.get("id"))
             if item is not None:
-                item["commits"] += int(c.get("contributions", 0))
-                if not private:
+                item["commits"] += 1
+        if private:
+            for commit in pages(endpoint + "/commits", private=True):
+                add_commit(commit)
+        else:
+            for c in pages(endpoint + "/contributors?anon=false", private=False):
+                if c.get("type") != "User":
+                    continue
+                item = entry(c.get("login", ""), c.get("id"))
+                if item is not None:
+                    item["commits"] += int(c.get("contributions", 0))
                     item["repos"].add(repo["name"])
         for pr in pages(endpoint + "/pulls?state=all", private=private):
             author = pr.get("user") or {}
@@ -144,6 +163,14 @@ def contributions(repos, *, private=False, allowed=None):
                     item["opened"] += 1
                     if not private:
                         item["repos"].add(repo["name"])
+            if private and pr.get("state") == "open":
+                # GitHub's PR-commits endpoint has a 250-commit cap. Do not
+                # silently publish a partial count at the cap.
+                commits = list(pages(endpoint + f"/pulls/{int(pr['number'])}/commits", private=True))
+                if len(commits) >= 250:
+                    raise RuntimeError("Open PR commit list reaches API cap; previous snapshot preserved")
+                for commit in commits:
+                    add_commit(commit)
             reviewers = set()
             for review in pages(endpoint + f"/pulls/{int(pr['number'])}/reviews", private=private):
                 author = review.get("user") or {}
@@ -245,7 +272,8 @@ def card(login, name, subtitles, uid, stats, scope):
     lines = "<br />".join(f"<sub>{esc(s)}</sub>" for s in subtitles if s) or "<sub>&nbsp;</sub>"
     s = count_stats(stats)
     alt = f'{sum(s.values())} total contributions, {s["commits"]} commits, {s["opened"]} PRs opened, {s["reviewed"]} PRs reviewed'
-    badge = f'<img src="{BADGE_BASE}/{badge_name(login,scope)}" width="180" alt="{esc(alt)}" />'
+    revision = hashlib.sha256(badge_svg(s).encode("utf-8")).hexdigest()[:12]
+    badge = f'<img src="{BADGE_BASE}/{badge_name(login,scope)}?v={revision}" width="180" alt="{esc(alt)}" />'
     return f'<td align="center" width="190"><a href="{profile}"><img src="{avatar}" width="72" alt="{esc(name)}" /><br /><b>{esc(name)}</b></a><br />{lines}<br />{badge}</td>'
 
 def table(cells, width=3):

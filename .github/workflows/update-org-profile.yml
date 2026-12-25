@@ -2,8 +2,8 @@ name: Update organization profile
 
 on:
   schedule:
-    # Refresh hourly, offset from the start-of-hour scheduling rush.
-    - cron: '17 * * * *'
+    # Refresh every 15 minutes, offset from the start-of-hour scheduling rush.
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -31,11 +31,16 @@ jobs:
           ref: main
       - name: Test the renderer
         run: python3 -m unittest discover -s tests -v
-      - name: Refresh public activity
+      - name: Refresh authorized activity
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ORG_STATS_TOKEN: ${{ secrets.ORG_STATS_TOKEN }}
-        run: python3 scripts/update_org_profile.py
+        run: |
+          if [ -z "$ORG_STATS_TOKEN" ]; then
+            echo "Private contribution refresh credential unavailable; retaining the previous snapshot."
+            exit 1
+          fi
+          python3 scripts/update_org_profile.py
       - name: Commit changed profile only
         run: |
           if git diff --quiet -- profile/README.md profile/crew-stats.json profile/stats && [ -z "$(git status --porcelain -- profile/crew-stats.json profile/stats)" ]; then
