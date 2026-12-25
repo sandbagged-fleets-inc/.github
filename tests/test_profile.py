@@ -83,3 +83,14 @@ class ProfileTests(unittest.TestCase):
             rendered=u.render_crew(roster,{}, {"crew":{}})
         self.assertEqual(rendered.count('<table align="center">'),2)
         self.assertEqual(rendered.count('<td align="center"'),7)
+
+    def test_live_crew_embed_preserves_single_canonical_url(self):
+        result = u.render_live_crew()
+        self.assertEqual(result.count('https://sandbagged-fleets-activity.kyroxova.workers.dev/leaderboard.svg'), 1)
+        self.assertNotIn('profile/stats/crew-', result)
+        self.assertNotIn('avatars.githubusercontent.com', result)
+        original = "Hello\n<!-- CREW:START -->old<!-- CREW:END -->\nTail"
+        updated = u.replace_block(original, "CREW", result)
+        self.assertEqual(updated, u.replace_block(updated, "CREW", result))
+        self.assertTrue(updated.startswith("Hello"))
+        self.assertTrue(updated.endswith("Tail"))
