@@ -83,9 +83,10 @@ def collect_once(source, *, owner_authorized=False, expected_repo_ids=(),
             "Private aggregate API response failed; previous snapshot preserved": "github_api_response",
             "Open PR commit list reaches API cap; previous snapshot preserved": "pr_commit_cap",
             "Expected list API response": "unexpected_api_shape",
+            "collector_backoff": "collector_backoff",
         }
         kind = known.get(str(error), "unknown")
-        return {"status": "collection_failed", "retry_after_seconds": RETRY_SECONDS,
+        return {"status": "collection_failed", "retry_after_seconds": getattr(source,"retry_after",0) or RETRY_SECONDS,
                 "failure_stage": stage, "failure_kind": kind}
     if publisher is None:
         return {"status": "collected_dry_run", "snapshot": snapshot}
@@ -95,3 +96,4 @@ def collect_once(source, *, owner_authorized=False, expected_repo_ids=(),
     except Exception:
         return {"status": "publication_unconfirmed"}
     return {"status": "published", "snapshot": snapshot}
+

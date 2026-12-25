@@ -4,6 +4,7 @@ import argparse, contextlib, hashlib, importlib.util, json, os, re, subprocess
 from pathlib import Path
 from collector import collect_once
 from publisher import make_publisher, private_bytes, exclusive_run, RateLimited
+from incremental import Incremental, POLL_INTERVAL
 
 def verify_cli_viewer(gh_path):
     # No token file reads or token environment overrides. Existing host gh auth only.
@@ -21,11 +22,13 @@ def main(argv=None,*,verify_viewer=verify_cli_viewer,publisher_factory=make_publ
     p.add_argument('--reviewed-source',required=True,type=Path);p.add_argument('--source-sha256',required=True)
     p.add_argument('--inventory',required=True,type=Path);p.add_argument('--endpoint',required=True);p.add_argument('--secret-file',required=True,type=Path)
     p.add_argument('--gh-cli',required=True,type=Path);p.add_argument('--lock-file',required=True,type=Path)
+    p.add_argument('--cache-file',type=Path)
     p.add_argument('--confirm-owner-context',action='store_true');p.add_argument('--confirm-approved-public-aggregate',action='store_true')
     a=p.parse_args(argv)
     if not (a.confirm_owner_context and a.confirm_approved_public_aggregate):print('{"status":"authorization_required"}');return 2
     try:
-        with exclusive_run(a.lock_file,min_interval_seconds=3600):
+        interval=POLL_INTERVAL if a.cache_file else 3600
+        with exclusive_run(a.lock_file,min_interval_seconds=interval):
             if not re.fullmatch(r'[a-f0-9]{64}',a.source_sha256) or a.reviewed_source.stat().st_size>2_000_000:raise ValueError()
             raw=a.reviewed_source.read_bytes()
             if hashlib.sha256(raw).hexdigest()!=a.source_sha256:raise ValueError()
@@ -40,9 +43,10 @@ def main(argv=None,*,verify_viewer=verify_cli_viewer,publisher_factory=make_publ
                 exec(compile(raw,str(a.reviewed_source),'exec'),module.__dict__)
                 if not hasattr(module,'USE_GH_CLI'):raise ValueError()
                 module.USE_GH_CLI=True
-                result=collect_once(module,owner_authorized=True,expected_repo_ids=inventory,publisher=publish,publish_authorized=True)
+                source=Incremental(module,a.cache_file) if a.cache_file else module
+                result=collect_once(source,owner_authorized=True,expected_repo_ids=inventory,publisher=publish,publish_authorized=True)
     except RateLimited:
-        print('{"status":"retry_later","retry_floor_seconds":3600}');return 1
+        print(json.dumps({'status':'retry_later','retry_floor_seconds':interval}));return 1
     except BlockingIOError:
         print('{"status":"collector_busy"}');return 1
     except Exception:
@@ -51,8 +55,9 @@ def main(argv=None,*,verify_viewer=verify_cli_viewer,publisher_factory=make_publ
     if result.get('status') == 'collection_failed':
         if result.get('failure_stage') in ('inventory', 'contributions', 'snapshot'):
             status['failure_stage'] = result['failure_stage']
-        if result.get('failure_kind') in ('github_api_request', 'github_api_response', 'pr_commit_cap', 'unexpected_api_shape', 'unknown'):
+        if result.get('failure_kind') in ('github_api_request', 'github_api_response', 'pr_commit_cap', 'unexpected_api_shape', 'collector_backoff', 'unknown'):
             status['failure_kind'] = result['failure_kind']
     print(json.dumps(status))
     return 0 if result.get('status')=='published' else 1
 if __name__=='__main__':raise SystemExit(main())
+
