@@ -3,6 +3,7 @@ import json, os, re, ssl, stat, hashlib, hmac, fcntl, contextlib, ipaddress, tim
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 from urllib.request import Request, build_opener, HTTPSHandler, HTTPRedirectHandler, ProxyHandler
+from urllib.error import HTTPError
 from collector import LOGINS, COUNTS, SCOPE, KEY, MAX_COUNT
 MAX_BYTES=8192
 SECRET_RE=re.compile(r"[A-Za-z0-9_-]{43,128}")
@@ -51,13 +52,16 @@ def make_publisher(*,endpoint,secret_file,opener=None,clock=lambda:datetime.now(
             if not SECRET_RE.fullmatch(secret):return False
             stamp=str(int(clock().timestamp()))
             signature=hmac.new(secret.encode('ascii'),stamp.encode('ascii')+b'\n'+body,hashlib.sha256).hexdigest()
-            request=Request(endpoint,data=body,headers={'Content-Type':'application/json','X-Leaderboard-Timestamp':stamp,'X-Leaderboard-Signature':signature},method='POST')
+            request=Request(endpoint,data=body,headers={'Content-Type':'application/json','User-Agent':'sandbagged-fleets-activity-collector/1.0','X-Leaderboard-Timestamp':stamp,'X-Leaderboard-Signature':signature},method='POST')
             with client.open(request,timeout=15) as r:
                 if not 200<=r.status<300:return False
                 raw=r.read(1025)
                 if len(raw)>1024:return False
                 ack=json.loads(raw)
                 return type(ack) is dict and set(ack)=={'status','observed_at'} and ack['status'] in ('accepted','already_current') and ack['observed_at']==data['observed_at']
+        except HTTPError as error:
+            print(json.dumps({"publication_http_status":error.code}))
+            return False
         except Exception:
             # Do not log exception details or headers; no retries on ambiguity.
             return False
