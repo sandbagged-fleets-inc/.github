@@ -51,7 +51,7 @@ async function handleAggregateUpload(request,env){
   const auth=authHeaders(request,env);if(!auth)return response(401,{error:'unauthorized'});
   let value;
   try{const bytes=await readBounded(request);if(!authHeaders(request,env)||!await verifySignature(auth,bytes))return response(401,{error:'unauthorized'});
-    value=normalize(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)));}
+    value=normalize(JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:false}).decode(bytes)));}
   catch{return response(400,{error:'invalid_aggregate'});}
   try{
     const raw=JSON.stringify(value),old=await env.LEADERBOARD_KV.get(KEY);
