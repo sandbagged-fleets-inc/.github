@@ -13,7 +13,7 @@ class ProfileTests(unittest.TestCase):
         repo = [{"name":"project"}]
         user = {"login":"julian-valedev","id":123,"type":"User"}
         bot = {"login":"github-actions[bot]","type":"Bot"}
-        commits = [dict(user,contributions=4),dict(bot,contributions=9)]
+        commits = [{"sha":str(i),"author":user} for i in range(4)] + [{"sha":"bot","author":bot}]
         pr = [{"number":1,"user":user}]
         review = [dict(user=user,state="APPROVED",submitted_at="now"),dict(user=user,state="COMMENTED",submitted_at="now"),dict(user=bot,state="APPROVED",submitted_at="now")]
         with patch.object(u,"pages",side_effect=[iter(commits),iter(pr),iter(review)]):
@@ -28,6 +28,15 @@ class ProfileTests(unittest.TestCase):
         self.assertIn("profile/stats/crew-julian-valedev.svg",cards)
         self.assertIn("6 total contributions",u.badge_svg(stats["julian-valedev"]))
         self.assertNotIn("project</sub>",cards)
+
+    def test_private_commit_counts_deduplicate_open_stacked_prs(self):
+        user = {"login":"avery-stone","id":123,"type":"User"}
+        c = lambda sha: {"sha":sha,"author":user}
+        prs = [{"number":1,"user":user,"state":"open"},{"number":2,"user":user,"state":"open"}]
+        with patch.object(u,"pages",side_effect=[iter([c("base")]),iter(prs),iter([c("base"),c("first")]),iter([]),iter([c("first"),c("second")]),iter([])]):
+            stats=u.contributions([{"name":"project"}],private=True,allowed={"avery-stone"})
+        self.assertEqual(u.count_stats(stats["avery-stone"]),{"commits":3,"opened":2,"reviewed":0})
+        self.assertEqual(stats["avery-stone"]["repos"],set())
 
     def test_marker_replacement_is_idempotent_and_preserves_unmanaged(self):
         s="Manual\n<!-- X:START -->old<!-- X:END -->\nTail"
