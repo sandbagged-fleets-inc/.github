@@ -14,7 +14,7 @@ Kyro owns product direction and release decisions. Adrian leads technical review
 
 ## The fleet
 
-Kyro is pinned as maintainer. Everyone else ranks by published commits, opened pull requests and reviews combined. Commit totals include distinct GitHub-linked commits on the default branch and current open PRs in non-fork organization repositories; they are not GitHub profile streak counts.
+Commit totals include distinct GitHub-linked commits on the default branch and current open PRs in non-fork organization repositories; they are not GitHub profile streak counts.
 
 <!-- CREW:START -->
 <div align="center">
