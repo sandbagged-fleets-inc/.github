@@ -1,5 +1,7 @@
-// Read-only renderer. The publisher uses Cloudflare's authenticated KV interface.
-// No GitHub credential, private repository data, or write endpoint belongs here.
+import { avatarData } from './avatars.mjs';
+import { handleAggregateUpload, UPLOAD_PATH } from './upload.mjs';
+// Public aggregate renderer and narrowly scoped signed publisher.
+// No GitHub credentials or private repository details in this Worker.
 const roster = Object.freeze({
   kyroxova: ['Kyro', '#93c5fd'],
   'adrian-linden': ['Adrian Linden', '#22d3ee'],
@@ -51,86 +53,106 @@ export function validate(snapshot, now = Date.now()) {
     stale:observedAt ? now-Date.parse(observedAt)>=7200000 : now-day>=172800000,
     rows};
 }
+const metricIcon = (kind,x,y) => {
+  const common='fill="none" stroke="#b9c6d7" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"';
+  const shapes={
+    commits:'<path d="M1 7h4m4 0h4"/><circle cx="7" cy="7" r="2"/>',
+    opened:'<circle cx="3" cy="3" r="1.6"/><circle cx="3" cy="11" r="1.6"/><circle cx="11" cy="4" r="1.6"/><path d="M3 4.6v4.8m8-3.8v1.5a4 4 0 0 1-4 4"/>',
+    reviewed:'<rect x="2" y="2" width="10" height="10" rx="2"/><path d="m4.5 7 1.6 1.6 3.4-3.4"/>'
+  };
+  return `<g transform="translate(${x},${y})" ${common}>${shapes[kind]}</g>`;
+};
 export function render(data) {
-  const width=720, h=134+data.rows.length*48;
+  const width=800,h=442,cardW=184,cardH=163,gap=10;
   const max=Math.max(1,...data.rows.map(r=>r.total));
   const sum=data.rows.reduce((total,r)=>total+r.total,0);
-  const num=n=>String(n);
-  const scope=data.scope==='public_only'?'PUBLIC REPOSITORIES':'PUBLIC + PRIVATE ORG TOTALS';
+  const scope=data.scope==='public_only'?'PUBLIC ORGANIZATION REPOSITORIES':'PUBLIC + PRIVATE ORGANIZATION TOTALS';
   const stamp=data.observedAt?data.observedAt.replace('T',' ').replace('Z',' UTC'):data.asOf+' (UTC day)';
   const status=data.stale?'STALE SNAPSHOT':'SNAPSHOT';
+  const defs=data.rows.map((r,i)=>`<linearGradient id="frame${i}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${r.color}" stop-opacity=".64"/><stop offset=".4" stop-color="#576473" stop-opacity=".58"/><stop offset="1" stop-color="${r.color}" stop-opacity=".17"/></linearGradient><radialGradient id="orb${i}"><stop stop-color="${r.color}" stop-opacity=".25"/><stop offset="1" stop-color="${r.color}" stop-opacity="0"/></radialGradient><clipPath id="avatar${i}"><circle cx="35" cy="35" r="24"/></clipPath><clipPath id="tile${i}"><rect width="184" height="163" rx="14"/></clipPath>`).join('');
   const rows=data.rows.map((r,i)=>{
-    const y=94+i*48;
-    const maintainer=r.login==='kyroxova';
+    const first=i<4, col=first?i:i-4, n=first?4:3;
+    const x=(width-(n*cardW+(n-1)*gap))/2+col*(cardW+gap);
+    const y=76+(first?0:cardH+gap);
     const initials=r.name.split(' ').map(v=>v[0]).slice(0,2).join('');
-    const bar=Math.round(r.total/max*138);
-    return `<g transform="translate(0,${y})">
-      <rect x="14" y="0" width="692" height="43" rx="11" fill="url(#row)" stroke="${maintainer?'#506177':'#303744'}" stroke-opacity=".75"/>
-      <path d="M24 7h2v28h-2" fill="${r.color}" opacity=".75"/>
-      <text x="38" y="25" font-size="12" fill="#aab4c6" text-anchor="middle">${r.rank}</text>
-      <rect x="57" y="7" width="29" height="29" rx="9" fill="${r.color}" fill-opacity=".13" stroke="${r.color}" stroke-opacity=".5"/>
-      <path d="M62 14 l9 -4 10 4" stroke="${r.color}" stroke-opacity=".35" fill="none"/>
-      <text x="71.5" y="25.5" font-size="11" font-weight="800" text-anchor="middle" fill="${r.color}">${esc(initials)}</text>
-      <text x="96" y="17" fill="#f3f5fa" font-size="13" font-weight="650">${esc(r.name)}${maintainer?' · Maintainer':''}</text>
-      <rect x="96" y="27" width="138" height="3" rx="1.5" fill="#344053"/>
-      <rect x="96" y="27" width="${bar}" height="3" rx="1.5" fill="${r.color}"/>
-      <circle cx="${96+bar}" cy="28.5" r="1.7" fill="${r.color}" opacity="${bar>0?1:0}"/>
-      <g text-anchor="end" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12">
-        <text x="354" y="26" fill="#d2d9e7">${num(r.commits)}</text>
-        <text x="453" y="26" fill="#d2d9e7">${num(r.opened)}</text>
-        <text x="552" y="26" fill="#d2d9e7">${num(r.reviewed)}</text>
-        <rect x="569" y="7" width="124" height="29" rx="9" fill="${r.color}" fill-opacity=".08" stroke="${r.color}" stroke-opacity=".25"/>
-        <text x="683" y="26" fill="${r.color}" font-weight="750">${num(r.total)}</text>
+    const bar=Math.round(r.total/max*158);
+    const role=r.role||(r.login==='adrian-linden'?'Lead':'');
+    const metrics=[['commits','COMMITS',r.commits],['opened','OPENED',r.opened],['reviewed','REVIEWS',r.reviewed]];
+    const cells=metrics.map(([kind,label,count],j)=>{
+      const cx=13+j*53;
+      return `<g transform="translate(${cx},111)"><rect width="51" height="40" rx="7" fill="#171e28" stroke="#485567" stroke-opacity=".48"/>${metricIcon(kind,4,3)}<text x="20" y="13" font-size="7" font-weight="650" fill="#b8c7d8" letter-spacing=".2">${label}</text><text x="25.5" y="30" font-size="10.4" font-family="ui-monospace,Consolas,monospace" fill="#eff4fb" font-weight="700" text-anchor="middle">${count}</text></g>`;
+    }).join('');
+    const avatar=avatarData[r.login];
+    return `<g transform="translate(${x},${y})">
+      <title>${esc(r.name)}, rank ${r.rank}: ${r.total} total, ${r.commits} commits, ${r.opened} pull requests opened, ${r.reviewed} reviewed</title>
+      <g clip-path="url(#tile${i})">
+        <rect width="184" height="163" fill="url(#tilefill)"/>
+        <ellipse cx="30" cy="0" rx="120" ry="76" fill="url(#orb${i})"/>
+        <path d="M-30-5 57-5l38 52H8Z" fill="${r.color}" opacity=".035"/>
+        <path d="M182 5 151 5l-20 28h-30" fill="none" stroke="${r.color}" stroke-opacity=".16"/>
       </g>
+      <rect width="184" height="163" rx="14" fill="none" stroke="url(#frame${i})"/>
+      <path d="M15 1h62" stroke="${r.color}" opacity=".48" stroke-linecap="round" class="gleam" style="animation-delay:${i*.16}s"/>
+      <circle cx="35" cy="35" r="27" fill="#141b23" stroke="${r.color}" stroke-opacity=".75"/>
+      <circle cx="35" cy="35" r="24" fill="${r.color}" fill-opacity=".2"/>
+      <text x="35" y="39" font-size="12" font-weight="800" text-anchor="middle" fill="${r.color}">${esc(initials)}</text>
+      ${avatar?`<image x="11" y="11" width="48" height="48" href="${avatar}" clip-path="url(#avatar${i})"/>`:''}
+      <rect x="147" y="10" width="27" height="16" rx="8" fill="${r.color}" fill-opacity=".14" stroke="${r.color}" stroke-opacity=".28"/>
+      <text x="160.5" y="21" font-size="9" font-weight="750" text-anchor="middle" fill="${r.color}">#${r.rank}</text>
+      <text x="70" y="39" font-size="12.1" font-weight="700" fill="#f3f5fa">${esc(r.name)}</text>
+      <text x="70" y="53" font-size="9" fill="#a5b5c6">${esc(role||'Crew')}</text>
+      <path d="M13 69h158" stroke="#637186" opacity=".24"/>
+      <text x="13" y="80" font-size="8" font-weight="650" letter-spacing="1" fill="#a3b3c6">TOTAL ACTIVITY</text>
+      <text x="13" y="98" font-size="20" font-family="ui-monospace,Consolas,monospace" font-weight="800" fill="${r.color}">${r.total}</text>
+      <g transform="translate(145,80)"><path d="M0 8l8-8 8 8-8 8Z" fill="${r.color}" fill-opacity=".12" stroke="${r.color}" stroke-opacity=".54"/><path d="m4 8 4-4 4 4-4 4Z" fill="${r.color}" opacity=".65"/></g>
+      <rect x="13" y="103" width="158" height="2.5" rx="1.25" fill="#384353"/>
+      <rect x="13" y="103" width="${bar}" height="2.5" rx="1.25" fill="${r.color}"/>
+      ${cells}
     </g>`;
   }).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" width="${width}" height="${h}" viewBox="0 0 ${width} ${h}">
-  <title id="title">Sandbagged Fleets activity ledger</title>
-  <desc id="desc">Organization contributions: commits, pull requests opened, and pull requests reviewed. ${esc(scope)}. ${esc(status)} ${esc(stamp)}. ${sum} recorded activity events.</desc>
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1c242e"/><stop offset=".45" stop-color="#141922"/><stop offset="1" stop-color="#101319"/></linearGradient>
-    <linearGradient id="row" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#29313c"/><stop offset=".55" stop-color="#1a2029"/><stop offset="1" stop-color="#191e27"/></linearGradient>
-    <linearGradient id="jewel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d5f2fe"/><stop offset=".37" stop-color="#6bd6df"/><stop offset=".73" stop-color="#8886e8"/><stop offset="1" stop-color="#e7acdd"/></linearGradient>
-    <radialGradient id="glow"><stop stop-color="#6dc9e6" stop-opacity=".17"/><stop offset="1" stop-color="#6dc9e6" stop-opacity="0"/></radialGradient>
-    <clipPath id="card"><rect width="720" height="${h}" rx="19"/></clipPath>
-  </defs>
-  <g clip-path="url(#card)">
-    <rect width="720" height="${h}" fill="url(#bg)"/>
-    <ellipse cx="110" cy="5" rx="275" ry="105" fill="url(#glow)"/>
-    <path d="M0 0H720V1H0Z" fill="url(#jewel)" opacity=".65"/>
-    <path d="M512 0L620 69H720M563 0L663 64H720M609 0L701 58H720" stroke="#9dd5e7" stroke-opacity=".08" fill="none"/>
-    <g font-family="system-ui,Segoe UI,sans-serif">
-      <g transform="translate(20,16)">
-        <rect width="44" height="44" rx="12" fill="#253743" stroke="#8fe7ef" stroke-opacity=".45"/>
-        <path d="M22 5l15 9v16l-15 9-15-9V14Z" fill="url(#jewel)" fill-opacity=".30" stroke="url(#jewel)" stroke-width="1.3"/>
-        <path d="M7 14l15 9 15-9M22 23v16M14 18l8-5 8 5" fill="none" stroke="url(#jewel)" stroke-width="1.2"/>
-        <circle cx="22" cy="13" r="2" fill="#d5f2fe"/>
+    <title id="title">Sandbagged Fleets activity ledger</title>
+    <desc id="desc">Organization activity: commits, pull requests opened and pull requests reviewed. ${esc(scope)}; ${esc(status)} ${esc(stamp)}. ${sum} recorded activity events.</desc>
+    <defs>
+      <linearGradient id="base" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#232c36"/><stop offset=".44" stop-color="#141b24"/><stop offset="1" stop-color="#181822"/></linearGradient>
+      <linearGradient id="tilefill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#293441"/><stop offset=".43" stop-color="#202733"/><stop offset="1" stop-color="#191f2b"/></linearGradient>
+      <linearGradient id="jewel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9f4ed"/><stop offset=".45" stop-color="#8fc9f5"/><stop offset="1" stop-color="#c3a4ec"/></linearGradient>
+      <radialGradient id="aura"><stop stop-color="#61bed3" stop-opacity=".19"/><stop offset="1" stop-color="#61bed3" stop-opacity="0"/></radialGradient>
+      <clipPath id="frame"><rect width="800" height="442" rx="20"/></clipPath>
+      ${defs}
+    </defs>
+    <style>@keyframes glint{0%,100%{opacity:.48}45%{opacity:.83}} @media (prefers-reduced-motion:no-preference){.gleam{animation:glint 3.8s ease-in-out 1 both}} @media (prefers-reduced-motion:reduce){.gleam{animation:none}}</style>
+    <g clip-path="url(#frame)">
+      <rect width="800" height="442" fill="url(#base)"/>
+      <ellipse cx="220" cy="12" rx="350" ry="150" fill="url(#aura)"/>
+      <path d="M570 0 675 68h125M623 0 710 68h90M674 0 764 68h36" fill="none" stroke="#8dcbe7" stroke-opacity=".09"/>
+      <path d="M0 .8h800" stroke="url(#jewel)" opacity=".7"/>
+      <g font-family="system-ui,Segoe UI,sans-serif">
+        <g transform="translate(20,13)">
+          <rect width="47" height="47" rx="13" fill="#253746" stroke="#80d2e4" stroke-opacity=".45"/>
+          <path d="M23.5 5 39 14v18L23.5 42 8 32V14Z" fill="url(#jewel)" fill-opacity=".22" stroke="url(#jewel)" stroke-width="1.4"/>
+          <path d="M8 14 23.5 23 39 14M23.5 23v19M15 18l8.5-5 8.5 5" fill="none" stroke="url(#jewel)" stroke-width="1.2"/>
+          <circle cx="23.5" cy="13" r="2" fill="#d1f7ea"/>
+        </g>
+        <text x="80" y="27" font-size="10" letter-spacing="2.1" font-weight="750" fill="#9edce8">SANDBAGGED FLEETS</text>
+        <text x="80" y="49" font-size="22" font-weight="750" fill="#f6f7fb">Activity ledger</text>
+        <rect x="605" y="13" width="175" height="47" rx="13" fill="#283747" stroke="#84c2d1" stroke-opacity=".4"/>
+        <text x="617" y="29" font-size="9" font-weight="700" letter-spacing=".7" fill="#b3c8d6">RECORDED ACTIVITY</text>
+        <text x="768" y="48" text-anchor="end" font-size="18" font-family="ui-monospace,Consolas,monospace" font-weight="750" fill="#c6f5ec">${sum}</text>
+        ${rows}
+        <circle cx="24" cy="426" r="3" fill="${data.stale?'#fbbf24':'#8de0c9'}"/>
+        <text x="34" y="429" font-size="9.5" fill="#adc1d5">${esc(scope)}</text>
+        <text x="777" y="429" text-anchor="end" font-size="9.5" fill="${data.stale?'#fbbf24':'#adc1d5'}">${esc(status)} · ${esc(stamp)}</text>
       </g>
-      <text x="77" y="30" font-size="10" font-weight="700" letter-spacing="2.1" fill="#91d8e1">SANDBAGGED FLEETS</text>
-      <text x="77" y="51" font-size="21" font-weight="750" fill="#f8faff">Activity ledger</text>
-      <g transform="translate(510,15)">
-        <rect width="191" height="46" rx="12" fill="#26313b" stroke="#6ca0b3" stroke-opacity=".45"/>
-        <text x="12" y="16" font-size="9" font-weight="700" letter-spacing=".8" fill="#a2b6c8">RECORDED ACTIVITY</text>
-        <text x="179" y="35" text-anchor="end" font-size="19" font-family="ui-monospace,Consolas,monospace" font-weight="750" fill="#c9f6f2">${num(sum)}</text>
-      </g>
-      <g text-anchor="end" font-size="10" font-weight="650" letter-spacing=".5" fill="#9eafc4">
-        <text x="354" y="83">COMMITS</text><text x="453" y="83">PR OPENED</text><text x="552" y="83">PR REVIEWED</text><text x="683" y="83">TOTAL</text>
-      </g>
-      <text x="25" y="83" font-size="10" font-weight="650" letter-spacing=".6" fill="#9eafc4">RANK / CREW</text>
-      ${rows}
-      <circle cx="25" cy="${h-25}" r="3.5" fill="${data.stale?'#fbbf24':'#7fd9c5'}"/>
-      <text x="36" y="${h-22}" fill="#b5c2d1" font-size="10">${esc(scope)}</text>
-      <text x="695" y="${h-22}" text-anchor="end" fill="${data.stale?'#fbbf24':'#aebcd0'}" font-size="10">${esc(status)} · ${esc(stamp)}</text>
-      <text x="24" y="${h-7}" fill="#8293a8" font-size="9">Organization activity counts, not GitHub profile contribution totals.</text>
     </g>
-  </g>
-  <rect x=".5" y=".5" width="719" height="${h-1}" rx="18.5" fill="none" stroke="#53616f" stroke-opacity=".75"/>
-</svg>`;
+    <rect x=".5" y=".5" width="799" height="441" rx="19.5" stroke="#53616f" stroke-opacity=".70" fill="none"/>
+  </svg>`;
 }
-const headers = {'X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox", 'Cache-Control':'public, max-age=60'};
+const headers = {'X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox", 'Cache-Control':'public, max-age=60'};
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
+    if (path === UPLOAD_PATH) return handleAggregateUpload(request, env);
     if (request.method !== 'GET') return new Response('Method not allowed',{status:405,headers:{Allow:'GET','Cache-Control':'no-store'}});
     if (path !== '/leaderboard.svg' && path !== '/leaderboard.json') return new Response('Not found',{status:404});
     try {

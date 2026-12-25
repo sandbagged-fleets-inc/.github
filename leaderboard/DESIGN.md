@@ -114,3 +114,20 @@ The CLI prints the validated aggregate on success and a fixed sanitized status
 on failure, with nonzero exit code. It has no publish option. A separate,
 owner-approved native publisher remains necessary for real hosting. Synthetic
 CLI fixture test: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v test_dry_run.
+
+## Compact 4+3 avatar grid variant
+
+The grid variant is self-contained: the seven genuine public GitHub avatar URLs
+from the current organization README were retrieved once, resized to 96x96 JPEG,
+and embedded in avatars.mjs. Source URL and input/output hashes are in
+avatars/manifest.json, with optimized image files retained for provenance.
+No HTTP avatar fetch occurs in a request, and JSON output contains no image data.
+Rebuild these bundled public assets explicitly if an identity/avatar changes.
+
+The design uses individual accent trim and glass panels, actual global ranks,
+Kyro-first Maintainer, original vector metric icons and faceted details. The
+single soft opacity glint runs once only when motion is permitted. The
+presentation attributes remain a complete static fallback without animation.
+A narrowly scoped SVG CSP permits data: image sources and local inline styling,
+but no scripts or external content. Actual GitHub proxy animation behavior
+requires deployment verification; static rendering was tested locally.

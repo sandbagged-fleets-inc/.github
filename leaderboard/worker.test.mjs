@@ -60,3 +60,24 @@ test('higher or lower maintainer total never replaces actual global rank',()=>{
  assert.equal(data.rows[1].rank,2);
  assert.ok(data.rows.slice(1).every((row,i,arr)=>i===0||arr[i-1].total>=row.total));
 });
+test('grid embeds exactly seven approved avatar data URIs and has reduced-motion/static fallback',()=>{
+  const svg=render(validate(make(),Date.parse('2026-01-04')));
+  const urls=[...svg.matchAll(/<image[^>]+ href="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(urls.length,7);
+  assert.ok(urls.every(url=>url.startsWith('data:image/jpeg;base64,')));
+  assert.equal(new Set(urls).size,7);
+  assert.match(svg,/prefers-reduced-motion:reduce/);
+  assert.match(svg,/animation:none/);
+  assert.match(svg,/opacity="\.48"/);
+  assert.ok(!svg.includes('<script'));
+  assert.ok(svg.length<80000);
+  assert.ok(svg.includes('translate(17,76)'));
+  assert.ok(svg.includes('translate(114,249)'));
+});
+
+test('upload route rejects unauthenticated writes without touching storage',async()=>{
+  let accessed=false;
+  const env={LEADERBOARD_KV:{get:async()=>{accessed=true;},put:async()=>{accessed=true;}}};
+  const r=await worker.fetch(new Request('https://fixture.invalid/api/aggregate',{method:'POST',body:'{}'}),env);
+  assert.equal(r.status,401); assert.equal(accessed,false);
+});
