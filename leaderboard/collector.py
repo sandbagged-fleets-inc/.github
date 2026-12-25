@@ -42,6 +42,7 @@ def collect_once(source, *, owner_authorized=False, expected_repo_ids=(),
     if not expected_repo_ids or any(type(x) is not int or x <= 0 for x in expected_repo_ids):
         return {"status": "inventory_unverified"}
     expected = frozenset(expected_repo_ids)
+    stage = "inventory"
     try:
         repos = source.all_org_repos()
         if not isinstance(repos, list):
@@ -52,6 +53,7 @@ def collect_once(source, *, owner_authorized=False, expected_repo_ids=(),
             any(repo.get("owner", {}).get("login", "").lower() != ORG for repo in repos) or
             not any(repo.get("private") is True for repo in repos)):
             return {"status": "inventory_unverified"}
+        stage = "contributions"
         stats = source.contributions(repos, private=True, allowed=LOGINS)
         if not isinstance(stats, dict) or not set(stats).issubset(LOGINS):
             return {"status": "aggregate_unverified"}
@@ -64,6 +66,7 @@ def collect_once(source, *, owner_authorized=False, expected_repo_ids=(),
             if not all(_valid_count(value) for value in selected.values()):
                 return {"status": "aggregate_unverified"}
             crew[login] = selected
+        stage = "snapshot"
         observed = clock()
         if not isinstance(observed, datetime) or observed.utcoffset() is None:
             return {"status": "clock_unverified"}
@@ -71,10 +74,19 @@ def collect_once(source, *, owner_authorized=False, expected_repo_ids=(),
         snapshot = {"version": 2, "scope": SCOPE, "as_of": observed.date().isoformat(),
                     "observed_at": observed.isoformat(timespec="seconds").replace("+00:00", "Z"),
                     "crew": crew}
-    except Exception:
-        # API limits, transient failures and incomplete API responses must
-        # not overwrite the last confirmed snapshot or expose raw errors.
-        return {"status": "collection_failed", "retry_after_seconds": RETRY_SECONDS}
+    except Exception as error:
+        # Emit only fixed diagnostic categories, never exception text or paths.
+        # Keep last valid snapshot unchanged on API errors or incomplete data.
+        known = {
+            "Private organization API request failed; snapshot not updated": "github_api_request",
+            "Private aggregate API request failed; previous snapshot preserved": "github_api_request",
+            "Private aggregate API response failed; previous snapshot preserved": "github_api_response",
+            "Open PR commit list reaches API cap; previous snapshot preserved": "pr_commit_cap",
+            "Expected list API response": "unexpected_api_shape",
+        }
+        kind = known.get(str(error), "unknown")
+        return {"status": "collection_failed", "retry_after_seconds": RETRY_SECONDS,
+                "failure_stage": stage, "failure_kind": kind}
     if publisher is None:
         return {"status": "collected_dry_run", "snapshot": snapshot}
     try:

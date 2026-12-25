@@ -47,6 +47,12 @@ def main(argv=None,*,verify_viewer=verify_cli_viewer,publisher_factory=make_publ
         print('{"status":"collector_busy"}');return 1
     except Exception:
         print('{"status":"source_or_inventory_unverified"}');return 2
-    print(json.dumps({'status':result.get('status','collection_failed')}))
+    status = {'status': result.get('status', 'collection_failed')}
+    if result.get('status') == 'collection_failed':
+        if result.get('failure_stage') in ('inventory', 'contributions', 'snapshot'):
+            status['failure_stage'] = result['failure_stage']
+        if result.get('failure_kind') in ('github_api_request', 'github_api_response', 'pr_commit_cap', 'unexpected_api_shape', 'unknown'):
+            status['failure_kind'] = result['failure_kind']
+    print(json.dumps(status))
     return 0 if result.get('status')=='published' else 1
 if __name__=='__main__':raise SystemExit(main())

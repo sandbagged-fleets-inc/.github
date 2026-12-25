@@ -40,7 +40,8 @@ class TestCollector(unittest.TestCase):
         src.contributions = fail
         calls = []
         r=self.run_collect(src,owner_authorized=True,publisher=lambda *args:calls.append(args),publish_authorized=True)
-        self.assertEqual(r,{"status":"collection_failed","retry_after_seconds":3600})
+        self.assertEqual(r,{"status":"collection_failed","retry_after_seconds":3600,"failure_stage":"contributions","failure_kind":"unknown"})
+        self.assertNotIn("private-secret", json.dumps(r))
         self.assertEqual(calls,[])
     def test_separate_publish_authorization_and_ack(self):
         src=Source()
