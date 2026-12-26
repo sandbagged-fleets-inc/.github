@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-25",
+  "as_of": "2026-12-26",
   "crew": {
     "adrian-linden": {
       "commits": 153,
@@ -7,7 +7,7 @@
       "reviewed": 93
     },
     "avery-stone": {
-      "commits": 127,
+      "commits": 130,
       "opened": 47,
       "reviewed": 0
     },
