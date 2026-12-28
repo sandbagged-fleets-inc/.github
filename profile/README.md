@@ -31,7 +31,11 @@ Kyro owns product direction and release decisions. Adrian leads technical review
 Private project details stay within the crew desk. Public repositories and releases appear below when available.
 
 <!-- PROJECTS:START -->
+## Projects & releases
 
+| Repository | Description | Latest release |
+| --- | --- | --- |
+| [**CodexMinecraftAugment**](https://github.com/sandbagged-fleets-inc/CodexMinecraftAugment) | Client-side Minecraft automation &amp; diagnostics bridge (CLI + MCP) for AI coding agents — 38 targets, MC 1.18.2-26.4.1, native benchmarks, embedded Baritone | Not released |
 <!-- PROJECTS:END -->
 
 <!-- MILESTONES:START -->
@@ -39,7 +43,16 @@ Private project details stay within the crew desk. Public repositories and relea
 <!-- MILESTONES:END -->
 
 <!-- CONTRIBUTORS:START -->
+## Contributors & credits
 
+<div align="center">
+<table align="center">
+  <tr>
+    <td align="center" width="190"><a href="https://github.com/HoYin1600p"><img src="https://avatars.githubusercontent.com/u/4504665?v=4&amp;s=144" width="72" alt="HoYin1600p" /><br /><b>HoYin1600p</b></a><br /><sub>CodexMinecraftAugment</sub><br /><img src="https://raw.githubusercontent.com/sandbagged-fleets-inc/.github/main/profile/stats/public-hoyin1600p.svg?v=5605e6c7cde3" width="180" alt="291 total contributions, 291 commits, 0 PRs opened, 0 PRs reviewed" /></td>
+    <td align="center" width="190"><a href="https://github.com/Masuary"><img src="https://avatars.githubusercontent.com/u/117685675?v=4&amp;s=144" width="72" alt="Masuary" /><br /><b>Masuary</b></a><br /><sub>CodexMinecraftAugment</sub><br /><img src="https://raw.githubusercontent.com/sandbagged-fleets-inc/.github/main/profile/stats/public-masuary.svg?v=9536d66c2a16" width="180" alt="107 total contributions, 107 commits, 0 PRs opened, 0 PRs reviewed" /></td>
+  </tr>
+</table>
+</div>
 <!-- CONTRIBUTORS:END -->
 
 ## Engineering workflow
