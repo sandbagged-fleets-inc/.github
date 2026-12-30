@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-29",
+  "as_of": "2026-12-30",
   "crew": {
     "adrian-linden": {
       "commits": 186,
@@ -22,13 +22,13 @@
       "reviewed": 0
     },
     "kyroxova": {
-      "commits": 409,
+      "commits": 419,
       "opened": 25,
       "reviewed": 84
     },
     "mira-wren": {
-      "commits": 42,
-      "opened": 19,
+      "commits": 43,
+      "opened": 20,
       "reviewed": 0
     },
     "theo-marlowe": {
