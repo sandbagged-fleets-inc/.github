@@ -2,9 +2,9 @@
   "as_of": "2026-12-30",
   "crew": {
     "adrian-linden": {
-      "commits": 186,
+      "commits": 189,
       "opened": 58,
-      "reviewed": 141
+      "reviewed": 161
     },
     "avery-stone": {
       "commits": 219,
@@ -22,18 +22,18 @@
       "reviewed": 0
     },
     "kyroxova": {
-      "commits": 419,
+      "commits": 425,
       "opened": 25,
       "reviewed": 84
     },
     "mira-wren": {
-      "commits": 43,
-      "opened": 20,
+      "commits": 42,
+      "opened": 29,
       "reviewed": 0
     },
     "theo-marlowe": {
       "commits": 50,
-      "opened": 16,
+      "opened": 26,
       "reviewed": 0
     }
   },
