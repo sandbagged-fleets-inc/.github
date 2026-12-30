@@ -15,7 +15,8 @@ for old, new in (
     ('export async function handleFreshnessHeartbeat', 'async function handleFreshnessHeartbeat'),
     ('export async function resolveSnapshotFreshness', 'async function resolveSnapshotFreshness'),
 ):
-    assert freshness.count(old) == 1, f'Missing export: {old}'
+    if freshness.count(old) != 1:
+        raise RuntimeError(f'Missing export: {old}')
     freshness = freshness.replace(old, new, 1)
 worker = (p/'worker.mjs').read_text()
 for declaration in (
@@ -23,9 +24,11 @@ for declaration in (
     "import { handleAggregateUpload, UPLOAD_PATH } from './upload.mjs';",
     "import { FRESHNESS_KV_KEY, FRESHNESS_PATH, handleFreshnessHeartbeat, isFreshnessEnabled, resolveSnapshotFreshness } from './freshness.mjs';",
 ):
-    assert worker.count(declaration)==1, f'Missing import: {declaration}'
-    worker=worker.replace(declaration,'',1)
-assert 'export ' not in avatar and 'export ' not in upload and 'export ' not in freshness
+    if worker.count(declaration) != 1:
+        raise RuntimeError(f'Missing import: {declaration}')
+    worker = worker.replace(declaration, '', 1)
+if 'export ' in avatar or 'export ' in upload or 'export ' in freshness:
+    raise RuntimeError('Unexpected export left in bundled module')
 result=(
     avatar
     + '\nconst {handleAggregateUpload, UPLOAD_PATH} = (()=>{\n' + upload + '\nreturn {handleAggregateUpload,UPLOAD_PATH};\n})();\n'

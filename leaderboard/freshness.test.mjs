@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import worker, { validate, render } from './worker.mjs';
 import bundledWorker from './dist/worker.js';
 import {
@@ -242,4 +243,110 @@ test('bundled dist/worker.js handles POST /freshness and GET /leaderboard.svg id
   const svg = await svgRes.text();
   assert.match(svg, /Last updated/);
   assert.ok(!svg.includes('Update delayed'));
+});
+
+test('end-to-end changed-count upload via /api/aggregate, matching /freshness, UTC midnight crossing, and stale fallback', async () => {
+  const uploadSecret = 'u'.repeat(48);
+  const kv = makeKv();
+  const env = {
+    LEADERBOARD_KV: kv.LEADERBOARD_KV,
+    LEADERBOARD_UPLOAD_SECRET: uploadSecret,
+    LEADERBOARD_FRESHNESS_SECRET: SECRET,
+  };
+  const signUpload = (rawBody, tsSec) =>
+    crypto.createHmac('sha256', uploadSecret).update(`${tsSec}\n${rawBody}`, 'utf8').digest('hex');
+
+  const upload = async (snapshot) => {
+    const rawBody = JSON.stringify(snapshot);
+    const tsSec = String(Math.floor(Date.now() / 1000));
+    return worker.fetch(
+      new Request('https://worker.example/api/aggregate', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-leaderboard-timestamp': tsSec,
+          'x-leaderboard-signature': signUpload(rawBody, tsSec),
+        },
+        body: rawBody,
+      }),
+      env,
+    );
+  };
+
+  // 1. Initial changed snapshot uploaded via signed /api/aggregate.
+  const nowUtc = new Date(Date.now() - 10_000).toISOString().replace(/\.\d{3}Z$/, 'Z');
+  const snap1 = makeSnapshot({ as_of: nowUtc.slice(0, 10), observed_at: nowUtc });
+  const r1 = await upload(snap1);
+  assert.equal(r1.status, 200);
+  const total1 = sumSnapshotEvents(snap1);
+
+  const json1 = await (await worker.fetch(new Request('https://worker.example/leaderboard.json'), env)).json();
+  assert.equal(json1.rows.reduce((s, r) => s + r.total, 0), total1);
+  assert.equal(json1.stale, false);
+
+  // 2. Changed counts flow: upload snap2 BEFORE matching /freshness -> renderer serves NEW counts.
+  const laterUtc = new Date(Date.now() - 5_000).toISOString().replace(/\.\d{3}Z$/, 'Z');
+  const snap2 = makeSnapshot({
+    as_of: laterUtc.slice(0, 10),
+    observed_at: laterUtc,
+    crew: Object.fromEntries(
+      LOGINS.map((login, i) => [login, { commits: i + 5, opened: i + 1, reviewed: 2 }]),
+    ),
+  });
+  const total2 = sumSnapshotEvents(snap2);
+  assert.ok(total2 > total1);
+
+  // Freshness for snap2 BEFORE snap2 is uploaded MUST fail closed with 409 snapshot_mismatch.
+  const prematurePayload = await makePayload(snap2, laterUtc);
+  assert.equal((await worker.fetch(makePost(prematurePayload), env)).status, 409);
+
+  // Once snap2 is uploaded, matching /freshness succeeds and SVG reflects new total.
+  const r2 = await upload(snap2);
+  assert.equal(r2.status, 200);
+  assert.equal((await worker.fetch(makePost(prematurePayload), env)).status, 200);
+
+  const svg2 = await (await worker.fetch(new Request('https://worker.example/leaderboard.svg'), env)).text();
+  assert.ok(svg2.includes(`>${total2}</text>`));
+  assert.match(svg2, /Last updated/);
+
+  // 3. Quiet period crossing UTC midnight: snapshot as_of=2026-12-30, collected_at=2026-12-31T00:05:00Z.
+  const preMidnightSnap = makeSnapshot({
+    as_of: '2026-12-30',
+    observed_at: '2026-12-30T21:00:00Z',
+  });
+  const midnightNow = Date.parse('2026-12-31T00:05:30Z');
+  const midnightCollected = '2026-12-31T00:05:00Z';
+  const midnightKv = makeKv({ 'approved-crew-snapshot': JSON.stringify(preMidnightSnap) });
+  const midnightEnv = {
+    LEADERBOARD_KV: midnightKv.LEADERBOARD_KV,
+    LEADERBOARD_FRESHNESS_SECRET: SECRET,
+  };
+  const midnightPayload = await makePayload(preMidnightSnap, midnightCollected);
+  const midnightPost = await handleFreshnessHeartbeat(makePost(midnightPayload), midnightEnv, midnightNow);
+  assert.equal(midnightPost.status, 200);
+
+  const preData = validate(preMidnightSnap, midnightNow);
+  assert.equal(preData.stale, true); // > 3h since 21:00Z
+  const midnightResolved = await resolveSnapshotFreshness({
+    snapshot: preMidnightSnap,
+    data: preData,
+    freshnessRaw: midnightKv.store.get(FRESHNESS_KV_KEY),
+    now: midnightNow,
+  });
+  assert.equal(midnightResolved.stale, false);
+  assert.equal(midnightResolved.observedAt, '2026-12-31T00:05:00Z');
+  const midnightSvg = render(midnightResolved);
+  assert.match(midnightSvg, /Last updated/);
+  assert.ok(midnightSvg.includes('2026-12-31 00:05:00 UTC'));
+
+  // 4. After TTL expires (host offline), renderer retains last-good counts and reports Update delayed.
+  const offlineResolved = await resolveSnapshotFreshness({
+    snapshot: preMidnightSnap,
+    data: preData,
+    freshnessRaw: midnightKv.store.get(FRESHNESS_KV_KEY),
+    now: Date.parse('2026-12-31T00:30:00Z'),
+  });
+  assert.equal(offlineResolved.stale, true);
+  assert.equal(offlineResolved.observedAt, '2026-12-30T21:00:00Z');
+  assert.match(render(offlineResolved), /Update delayed/);
 });

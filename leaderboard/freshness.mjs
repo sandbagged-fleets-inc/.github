@@ -52,6 +52,28 @@ const jsonResponse = (status, body) =>
     },
   });
 
+function getCrewEntries(snapshot) {
+  const crewObj = snapshot?.crew;
+  if (!crewObj || typeof crewObj !== 'object' || Array.isArray(crewObj)) {
+    throw Error('Invalid snapshot crew');
+  }
+  const crewMap = new Map(Object.entries(crewObj));
+  return LOGINS.map((login) => {
+    const entry = crewMap.get(login);
+    if (!entry || !exact(entry, COUNTS)) {
+      throw Error('Invalid snapshot crew entry');
+    }
+    return [
+      login,
+      {
+        commits: entry.commits,
+        opened: entry.opened,
+        reviewed: entry.reviewed,
+      },
+    ];
+  });
+}
+
 export function isFreshnessEnabled(env) {
   return (
     typeof env?.LEADERBOARD_FRESHNESS_SECRET === 'string' &&
@@ -60,21 +82,9 @@ export function isFreshnessEnabled(env) {
 }
 
 export async function canonicalAggregateHash(snapshot) {
-  const crew = {};
-  for (const login of LOGINS) {
-    const entry = snapshot?.crew?.[login];
-    if (!entry || !exact(entry, COUNTS)) {
-      throw Error('Invalid snapshot crew entry');
-    }
-    crew[login] = {
-      commits: entry.commits,
-      opened: entry.opened,
-      reviewed: entry.reviewed,
-    };
-  }
   const canonical = {
     as_of: snapshot.as_of,
-    crew,
+    crew: Object.fromEntries(getCrewEntries(snapshot)),
     scope: snapshot.scope,
   };
   const bytes = new TextEncoder().encode(JSON.stringify(canonical, null, 2) + '\n');
@@ -83,15 +93,10 @@ export async function canonicalAggregateHash(snapshot) {
 }
 
 export function sumSnapshotEvents(snapshot) {
-  let total = 0;
-  for (const login of LOGINS) {
-    const entry = snapshot?.crew?.[login];
-    if (!entry || !exact(entry, COUNTS)) {
-      throw Error('Invalid snapshot crew entry');
-    }
-    total += entry.commits + entry.opened + entry.reviewed;
-  }
-  return total;
+  return getCrewEntries(snapshot).reduce(
+    (sum, [, entry]) => sum + entry.commits + entry.opened + entry.reviewed,
+    0,
+  );
 }
 
 export function validateFreshness(payload, now = Date.now()) {
@@ -164,7 +169,7 @@ export async function verifyBearerSecret(request, env) {
   const b = new Uint8Array(suppliedHash);
   let diff = 0;
   for (let i = 0; i < a.length; i++) {
-    diff |= a[i] ^ b[i];
+    diff |= (a.at(i) ?? 0) ^ (b.at(i) ?? 0);
   }
   return diff === 0;
 }
