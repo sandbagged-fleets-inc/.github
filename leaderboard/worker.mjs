@@ -1,5 +1,6 @@
 import { avatarData, orgLogo } from './avatars.mjs';
 import { handleAggregateUpload, UPLOAD_PATH } from './upload.mjs';
+import { FRESHNESS_KV_KEY, FRESHNESS_PATH, handleFreshnessHeartbeat, isFreshnessEnabled, resolveSnapshotFreshness } from './freshness.mjs';
 // Public aggregate renderer and narrowly scoped signed publisher.
 // No GitHub credentials or private repository details in this Worker.
 const roster = Object.freeze({
@@ -152,13 +153,24 @@ export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
     if (path === UPLOAD_PATH) return handleAggregateUpload(request, env);
+    if (path === FRESHNESS_PATH) return handleFreshnessHeartbeat(request, env);
     if (request.method !== 'GET') return new Response('Method not allowed',{status:405,headers:{Allow:'GET','Cache-Control':'no-store'}});
     if (path !== '/leaderboard.svg' && path !== '/leaderboard.json') return new Response('Not found',{status:404});
     try {
       const raw = await env.LEADERBOARD_KV.get('approved-crew-snapshot');
       if (typeof raw !== 'string' || raw.length > 16384) throw Error('Invalid snapshot');
-      const data = validate(JSON.parse(raw));
-      return new Response(path.endsWith('.svg') ? render(data) : JSON.stringify(data), {
+      const snapshot = JSON.parse(raw);
+      const data = validate(snapshot);
+      let resolved = data;
+      if (isFreshnessEnabled(env)) {
+        try {
+          const freshnessRaw = await env.LEADERBOARD_KV.get(FRESHNESS_KV_KEY);
+          resolved = await resolveSnapshotFreshness({ snapshot, data, freshnessRaw });
+        } catch {
+          resolved = data;
+        }
+      }
+      return new Response(path.endsWith('.svg') ? render(resolved) : JSON.stringify(resolved), {
         headers:{...headers,'Content-Type':path.endsWith('.svg')?'image/svg+xml; charset=utf-8':'application/json; charset=utf-8'}
       });
     } catch {
