@@ -13,7 +13,8 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    # Only organization-owned private repositories use the self-hosted pool.
+    runs-on: ${{ github.repository_owner == 'sandbagged-fleets-inc' && github.event.repository.private == true && 'gara' || 'ubuntu-latest' }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
