@@ -1,10 +1,10 @@
 {
-  "as_of": "2026-12-30",
+  "as_of": "2026-12-31",
   "crew": {
     "adrian-linden": {
       "commits": 189,
       "opened": 58,
-      "reviewed": 173
+      "reviewed": 175
     },
     "avery-stone": {
       "commits": 219,
@@ -28,12 +28,12 @@
     },
     "mira-wren": {
       "commits": 43,
-      "opened": 33,
+      "opened": 34,
       "reviewed": 0
     },
     "theo-marlowe": {
       "commits": 53,
-      "opened": 30,
+      "opened": 31,
       "reviewed": 0
     }
   },
