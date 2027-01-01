@@ -2,12 +2,12 @@
   "as_of": "2027-01-01",
   "crew": {
     "adrian-linden": {
-      "commits": 187,
+      "commits": 219,
       "opened": 59,
-      "reviewed": 215
+      "reviewed": 219
     },
     "avery-stone": {
-      "commits": 219,
+      "commits": 255,
       "opened": 80,
       "reviewed": 2
     },
@@ -22,8 +22,8 @@
       "reviewed": 0
     },
     "kyroxova": {
-      "commits": 373,
-      "opened": 57,
+      "commits": 512,
+      "opened": 63,
       "reviewed": 84
     },
     "mira-wren": {
