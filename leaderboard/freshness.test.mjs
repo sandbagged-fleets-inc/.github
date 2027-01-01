@@ -350,3 +350,76 @@ test('end-to-end changed-count upload via /api/aggregate, matching /freshness, U
   assert.equal(offlineResolved.observedAt, '2026-12-30T21:00:00Z');
   assert.match(render(offlineResolved), /Update delayed/);
 });
+
+test('E2E post-merge upload updates published-crew-snapshot-v2 atomically, handles duplicate idempotently, and serves via bundled worker', async () => {
+  const uploadSecret = 'upload-secret-e2e-0123456789abcdefghijklmnopqrstuvwxyz';
+  const nowSec = Math.floor(Date.now() / 1000);
+  const obs1 = new Date((nowSec - 60) * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
+  const obs2 = new Date((nowSec - 10) * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
+  const baseSnap = makeSnapshot({
+    as_of: obs1.slice(0, 10),
+    observed_at: obs1,
+  });
+  const mergedCrew = Object.fromEntries(
+    LOGINS.map((login, i) => [
+      login,
+      login === 'ellis-briar'
+        ? { commits: i + 3, opened: i + 2, reviewed: 1 }
+        : { commits: i + 1, opened: i, reviewed: 1 },
+    ]),
+  );
+  const mergedSnap = makeSnapshot({
+    as_of: obs2.slice(0, 10),
+    observed_at: obs2,
+    crew: mergedCrew,
+  });
+  const { LEADERBOARD_KV, store } = makeKv({
+    'published-crew-snapshot-v2': JSON.stringify(baseSnap),
+  });
+  const env = {
+    LEADERBOARD_KV,
+    LEADERBOARD_UPLOAD_SECRET: uploadSecret,
+    LEADERBOARD_FRESHNESS_SECRET: SECRET,
+  };
+  const makeUploadReq = (snap, tsSec) => {
+    const rawBody = JSON.stringify(snap);
+    const sig = crypto
+      .createHmac('sha256', uploadSecret)
+      .update(`${tsSec}\n${rawBody}`, 'utf8')
+      .digest('hex');
+    return new Request('https://worker.example/api/aggregate', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-leaderboard-timestamp': String(tsSec),
+        'x-leaderboard-signature': sig,
+      },
+      body: rawBody,
+    });
+  };
+
+  // 1. Post-merge signed upload updates the canonical KV key.
+  const upload1 = await worker.fetch(makeUploadReq(mergedSnap, nowSec), env);
+  assert.equal(upload1.status, 200);
+  const stored1 = JSON.parse(store.get('published-crew-snapshot-v2'));
+  assert.equal(stored1.crew['ellis-briar'].commits, mergedCrew['ellis-briar'].commits);
+  assert.equal(stored1.crew['ellis-briar'].opened, mergedCrew['ellis-briar'].opened);
+
+  // 2. Duplicate identical delivery is idempotent and does not double-count.
+  const upload2 = await worker.fetch(makeUploadReq(mergedSnap, nowSec + 1), env);
+  assert.equal(upload2.status, 200);
+  const stored2 = JSON.parse(store.get('published-crew-snapshot-v2'));
+  assert.equal(stored2.crew['ellis-briar'].commits, mergedCrew['ellis-briar'].commits);
+  assert.equal(stored2.crew['ellis-briar'].opened, mergedCrew['ellis-briar'].opened);
+
+  // 3. Bundled worker serves updated counts consistently on /leaderboard.json and /leaderboard.svg.
+  const totalMerged = sumSnapshotEvents(mergedSnap);
+  const jsonRes = await (
+    await bundledWorker.fetch(new Request('https://worker.example/leaderboard.json'), env)
+  ).json();
+  assert.equal(jsonRes.rows.reduce((s, r) => s + r.total, 0), totalMerged);
+  const svgRes = await (
+    await bundledWorker.fetch(new Request('https://worker.example/leaderboard.svg'), env)
+  ).text();
+  assert.ok(svgRes.includes(`>${totalMerged}</text>`));
+});
