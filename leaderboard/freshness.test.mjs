@@ -85,7 +85,7 @@ test('unchanged counts keep SVG and JSON fresh with authenticated heartbeat and 
   const nowMs = Date.now();
   const collectedIso = new Date(nowMs - 30_000).toISOString();
   const expectedStamp = collectedIso.replace(/\.\d{3}Z$/, 'Z').replace('T', ' ').replace('Z', ' UTC');
-  const kv = makeKv({ 'approved-crew-snapshot': JSON.stringify(snapshot) });
+  const kv = makeKv({ 'published-crew-snapshot-v2': JSON.stringify(snapshot) });
   const env = { LEADERBOARD_KV: kv.LEADERBOARD_KV, LEADERBOARD_FRESHNESS_SECRET: SECRET };
 
   // Without freshness signal, snapshot > 2h old shows Update delayed.
@@ -103,7 +103,7 @@ test('unchanged counts keep SVG and JSON fresh with authenticated heartbeat and 
   assert.equal(kv.stats.lastPutKey, FRESHNESS_KV_KEY);
   assert.equal(kv.stats.lastPutOpts?.expirationTtl, 1200);
   // Snapshot key itself is never mutated.
-  assert.equal(kv.store.get('approved-crew-snapshot'), JSON.stringify(snapshot));
+  assert.equal(kv.store.get('published-crew-snapshot-v2'), JSON.stringify(snapshot));
 
   // SVG and JSON now report fresh with exact collected_at timestamp and stable markup.
   const svgRes = await worker.fetch(new Request('https://worker.example/leaderboard.svg'), env);
@@ -135,7 +135,7 @@ test('bad, missing, short, or unset authentication returns 401 without touching 
     ['missing header', SECRET, null],
     ['wrong token', SECRET, 'wrong-freshness-secret-0123456789abcdefghijklmnop'],
   ]) {
-    const kv = makeKv({ 'approved-crew-snapshot': JSON.stringify(snapshot) });
+    const kv = makeKv({ 'published-crew-snapshot-v2': JSON.stringify(snapshot) });
     const env = { LEADERBOARD_KV: kv.LEADERBOARD_KV, LEADERBOARD_FRESHNESS_SECRET: envSecret };
     const res = await worker.fetch(makePost(payload, { token: reqToken }), env);
     assert.equal(res.status, 401, label);
@@ -171,7 +171,7 @@ test('method, query string, content type, and body size boundaries fail closed',
 test('hash mismatch and total_events mismatch are rejected on write and fail closed on read', async () => {
   const snapshot = makeSnapshot({ observed_at: '2026-12-30T08:00:00Z' });
   const nowMs = Date.parse('2026-12-30T15:00:00Z');
-  const kv = makeKv({ 'approved-crew-snapshot': JSON.stringify(snapshot) });
+  const kv = makeKv({ 'published-crew-snapshot-v2': JSON.stringify(snapshot) });
   const env = { LEADERBOARD_KV: kv.LEADERBOARD_KV, LEADERBOARD_FRESHNESS_SECRET: SECRET };
 
   const badHash = await makePayload(snapshot, '2026-12-30T14:55:00Z', {
@@ -231,7 +231,7 @@ test('stale, malformed, extra-key, future-skewed, and older heartbeats fall back
 test('bundled dist/worker.js handles POST /freshness and GET /leaderboard.svg identically', async () => {
   const snapshot = makeSnapshot({ observed_at: '2026-12-30T10:00:00Z' });
   const collectedIso = new Date(Date.now() - 15_000).toISOString();
-  const kv = makeKv({ 'approved-crew-snapshot': JSON.stringify(snapshot) });
+  const kv = makeKv({ 'published-crew-snapshot-v2': JSON.stringify(snapshot) });
   const env = { LEADERBOARD_KV: kv.LEADERBOARD_KV, LEADERBOARD_FRESHNESS_SECRET: SECRET };
 
   const payload = await makePayload(snapshot, collectedIso);
@@ -316,7 +316,7 @@ test('end-to-end changed-count upload via /api/aggregate, matching /freshness, U
   });
   const midnightNow = Date.parse('2026-12-31T00:05:30Z');
   const midnightCollected = '2026-12-31T00:05:00Z';
-  const midnightKv = makeKv({ 'approved-crew-snapshot': JSON.stringify(preMidnightSnap) });
+  const midnightKv = makeKv({ 'published-crew-snapshot-v2': JSON.stringify(preMidnightSnap) });
   const midnightEnv = {
     LEADERBOARD_KV: midnightKv.LEADERBOARD_KV,
     LEADERBOARD_FRESHNESS_SECRET: SECRET,

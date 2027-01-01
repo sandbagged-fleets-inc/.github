@@ -1,8 +1,8 @@
 // Dedicated bounded, authenticated freshness heartbeat route.
-// Separate from LEADERBOARD_UPLOAD_SECRET and approved-crew-snapshot.
+// Separate from LEADERBOARD_UPLOAD_SECRET and published-crew-snapshot-v2.
 export const FRESHNESS_PATH = '/freshness';
 export const FRESHNESS_KV_KEY = 'approved-crew-freshness';
-const SNAPSHOT_KV_KEY = 'approved-crew-snapshot';
+const SNAPSHOT_KV_KEY = 'published-crew-snapshot-v2';
 const ORG = 'sandbagged-fleets-inc';
 const SCOPE = 'public_and_private_organization_repositories';
 const LOGINS = [

@@ -157,7 +157,7 @@ export default {
     if (request.method !== 'GET') return new Response('Method not allowed',{status:405,headers:{Allow:'GET','Cache-Control':'no-store'}});
     if (path !== '/leaderboard.svg' && path !== '/leaderboard.json') return new Response('Not found',{status:404});
     try {
-      const raw = await env.LEADERBOARD_KV.get('approved-crew-snapshot');
+      const raw = await env.LEADERBOARD_KV.get('published-crew-snapshot-v2');
       if (typeof raw !== 'string' || raw.length > 16384) throw Error('Invalid snapshot');
       const snapshot = JSON.parse(raw);
       const data = validate(snapshot);

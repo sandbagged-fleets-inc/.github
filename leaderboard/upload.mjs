@@ -1,6 +1,6 @@
 // Dedicated aggregate-only route; no GitHub or general management access.
 export const UPLOAD_PATH='/api/aggregate';
-const KEY='approved-crew-snapshot';
+const KEY='published-crew-snapshot-v2';
 const LOGINS=['kyroxova','adrian-linden','julian-valedev','ellis-briar','mira-wren','theo-marlowe','avery-stone'];
 const COUNTS=['commits','opened','reviewed'];
 const MAX_BYTES=8192;
@@ -14,7 +14,8 @@ function normalize(value,now=Date.now()){
   if(typeof stamp!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp))throw Error('invalid');
   const ms=Date.parse(stamp);
   if(!Number.isFinite(ms)||new Date(ms).toISOString().replace('.000Z','Z')!==stamp||value.as_of!==stamp.slice(0,10)||ms>now||now-ms>MAX_UPLOAD_AGE)throw Error('invalid');
-  const crew={};for(const l of LOGINS){const r=value.crew[l];if(!exact(r,COUNTS)||!COUNTS.every(k=>Number.isSafeInteger(r[k])&&r[k]>=0&&r[k]<=100000000))throw Error('invalid');crew[l]=Object.fromEntries(COUNTS.map(k=>[k,r[k]]));}
+  const crewMap=new Map(Object.entries(value.crew));
+  const crew=Object.fromEntries(LOGINS.map(l=>{const r=crewMap.get(l);if(!exact(r,COUNTS)||!COUNTS.every(k=>Number.isSafeInteger(r[k])&&r[k]>=0&&r[k]<=100000000))throw Error('invalid');return [l,Object.fromEntries(COUNTS.map(k=>[k,r[k]]))];}));
   return {version:2,scope:value.scope,as_of:value.as_of,observed_at:stamp,crew};
 }
 function authHeaders(request,env,now=Date.now()){
@@ -45,9 +46,13 @@ export async function handleAggregateUpload(request,env){
   if(url.pathname!==UPLOAD_PATH||url.search)return response(404,{error:'not_found'});
   if(request.method!=='POST')return response(405,{error:'method_not_allowed'});
   const auth=authHeaders(request,env);if(!auth)return response(401,{error:'unauthorized'});
+  let bytes;
+  try{bytes=await readBounded(request);}
+  catch{return response(400,{error:'invalid_aggregate'});}
+  try{if(!authHeaders(request,env)||!await verifySignature(auth,bytes))return response(401,{error:'unauthorized'});}
+  catch{return response(401,{error:'unauthorized'});}
   let value;
-  try{const bytes=await readBounded(request);if(!authHeaders(request,env)||!await verifySignature(auth,bytes))return response(401,{error:'unauthorized'});
-    value=normalize(JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:false}).decode(bytes)));}
+  try{value=normalize(JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:false}).decode(bytes)));}
   catch{return response(400,{error:'invalid_aggregate'});}
   try{
     const raw=JSON.stringify(value),old=await env.LEADERBOARD_KV.get(KEY);
