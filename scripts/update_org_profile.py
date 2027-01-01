@@ -126,12 +126,14 @@ def contributions(repos, *, private=False, allowed=None):
             return None
         return stats.setdefault(login.lower(), {"login": login, "id": uid, "commits": 0, "opened": 0, "reviewed": 0, "repos": set()})
     for repo in repos:
-        if repo.get("fork") or repo.get("name") in DEMO_REPOS:
+        if repo.get("name") in DEMO_REPOS:
             continue
+        is_fork = bool(repo.get("fork"))
         endpoint = repo_api(repo)
         # For the approved private-inclusive crew snapshot, use actual linked
         # commit identities, not GitHub's cached default-branch contributor totals.
-        # Count each SHA once per repository across default history and open PRs.
+        # For org forks, do not ingest full upstream /commits history; attribute
+        # commits strictly via org PR histories (all states), deduped by SHA.
         seen_commits = set()
         def add_commit(commit):
             sha = commit.get("sha")
@@ -145,9 +147,10 @@ def contributions(repos, *, private=False, allowed=None):
             if item is not None:
                 item["commits"] += 1
         if private:
-            for commit in pages(endpoint + "/commits", private=True):
-                add_commit(commit)
-        else:
+            if not is_fork:
+                for commit in pages(endpoint + "/commits", private=True):
+                    add_commit(commit)
+        elif not is_fork:
             for c in pages(endpoint + "/contributors?anon=false", private=False):
                 if c.get("type") != "User":
                     continue
@@ -163,12 +166,12 @@ def contributions(repos, *, private=False, allowed=None):
                     item["opened"] += 1
                     if not private:
                         item["repos"].add(repo["name"])
-            if private and pr.get("state") == "open":
+            if private:
                 # GitHub's PR-commits endpoint has a 250-commit cap. Do not
                 # silently publish a partial count at the cap.
                 commits = list(pages(endpoint + f"/pulls/{int(pr['number'])}/commits", private=True))
                 if len(commits) >= 250:
-                    raise RuntimeError("Open PR commit list reaches API cap; previous snapshot preserved")
+                    raise RuntimeError("PR commit list reaches API cap; previous snapshot preserved")
                 for commit in commits:
                     add_commit(commit)
             reviewers = set()

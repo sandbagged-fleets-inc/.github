@@ -16,7 +16,7 @@ class ProfileTests(unittest.TestCase):
         commits = [{"sha":str(i),"author":user} for i in range(4)] + [{"sha":"bot","author":bot}]
         pr = [{"number":1,"user":user}]
         review = [dict(user=user,state="APPROVED",submitted_at="now"),dict(user=user,state="COMMENTED",submitted_at="now"),dict(user=bot,state="APPROVED",submitted_at="now")]
-        with patch.object(u,"pages",side_effect=[iter(commits),iter(pr),iter(review)]):
+        with patch.object(u,"pages",side_effect=[iter(commits),iter(pr),iter([]),iter(review)]):
             stats=u.contributions(repo,private=True,allowed={"julian-valedev"})
         self.assertEqual(u.count_stats(stats["julian-valedev"]),{"commits":4,"opened":1,"reviewed":1})
         self.assertEqual(stats["julian-valedev"]["repos"],set())
@@ -83,3 +83,26 @@ class ProfileTests(unittest.TestCase):
             rendered=u.render_crew(roster,{}, {"crew":{}})
         self.assertEqual(rendered.count('<table align="center">'),2)
         self.assertEqual(rendered.count('<td align="center"'),7)
+
+    def test_fork_merged_pr_counted_without_upstream_commits(self):
+        requested = []
+        repos = [{"name":"ModernizedGreg","private":True,"fork":True}]
+        def fake_pages(path, *, private=False):
+            requested.append(path)
+            if path.endswith("/ModernizedGreg/commits"):
+                raise AssertionError("Must not fetch full upstream /commits for fork repo")
+            if path.endswith("/pulls?state=all"):
+                return [{"number":46,"state":"closed","user":{"login":"ellis-briar","type":"User","id":1}}]
+            if path.endswith("/pulls/46/commits"):
+                return [
+                    {"sha":"a"*40,"author":{"login":"ellis-briar","type":"User","id":1}},
+                    {"sha":"a"*40,"author":{"login":"ellis-briar","type":"User","id":1}},
+                ]
+            if path.endswith("/pulls/46/reviews"):
+                return [{"state":"APPROVED","submitted_at":"2027-01-01T04:55:00Z","user":{"login":"adrian-linden","type":"User","id":2}}]
+            return []
+        with patch.object(u, "pages", side_effect=fake_pages):
+            stats = u.contributions(repos, private=True, allowed={"ellis-briar","adrian-linden"})
+        self.assertFalse(any(p.endswith("/ModernizedGreg/commits") for p in requested))
+        self.assertEqual(u.count_stats(stats["ellis-briar"]), {"commits":1,"opened":1,"reviewed":0})
+        self.assertEqual(u.count_stats(stats["adrian-linden"]), {"commits":0,"opened":0,"reviewed":1})
