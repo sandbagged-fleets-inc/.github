@@ -25,7 +25,7 @@ test('invalid dates, negative counts, missing member, extra data and unsupported
 });
 test('read-only endpoints use one fixed key; unknown requests do not read KV',async()=>{
   let reads=0;
-  const env={LEADERBOARD_KV:{get:async key=>{reads++;assert.equal(key,'approved-crew-snapshot');return JSON.stringify({...make(),as_of:'2025-01-01'});}}};
+  const env={LEADERBOARD_KV:{get:async key=>{reads++;assert.equal(key,'published-crew-snapshot-v2');return JSON.stringify({...make(),as_of:'2025-01-01'});}}};
   let r=await worker.fetch(new Request('https://example.test/leaderboard.svg?key=private'),env);
   assert.equal(r.status,200);assert.match(r.headers.get('content-type'),/image\/svg\+xml/);
   assert.match(await r.text(),/<svg/);

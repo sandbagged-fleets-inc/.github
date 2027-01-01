@@ -1,0 +1,44 @@
+name: Leaderboard CI
+
+on:
+  pull_request:
+    paths:
+      - 'leaderboard/**'
+      - 'scripts/update_org_profile.py'
+      - 'tests/**'
+      - '.github/workflows/leaderboard-ci.yml'
+  push:
+    branches:
+      - main
+      - 'dev/**'
+    paths:
+      - 'leaderboard/**'
+      - 'scripts/update_org_profile.py'
+      - 'tests/**'
+      - '.github/workflows/leaderboard-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run root profile tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Run leaderboard Python tests
+        run: python3 -m unittest discover -s leaderboard -p 'test_*.py' -v
+      - name: Verify deterministic Worker bundle
+        run: |
+          python3 leaderboard/bundle.py
+          git diff --exit-code leaderboard/dist/worker.js
+      - name: Run leaderboard JS tests
+        run: node --test leaderboard/*.test.mjs
